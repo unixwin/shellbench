@@ -1,0 +1,350 @@
+{
+ "meta": {
+  "when": "2026-12-02T04:50:41+0000",
+  "subject": "/home/hatch/workspace/unixwin_patrol/release-verify-1.5.3/linux-rubash/rubash",
+  "oracle": "/home/hatch/workspace/unixwin_patrol/release-verify-1.5.3/oracle/bin/bash",
+  "reps": 5,
+  "startup_reps": 30,
+  "gate_log": [
+   "gate[comsub_nest50]: ok load1=1.43 after 0s",
+   "gate[declare_p_dump]: ok load1=1.47 after 0s",
+   "gate[floor_flat]: ok load1=1.47 after 0s",
+   "gate[floor_if]: ok load1=1.47 after 0s",
+   "gate[floor_if_redir]: ok load1=1.47 after 0s",
+   "gate[floor_redir]: ok load1=1.43 after 0s",
+   "gate[func_20k]: ok load1=1.43 after 0s",
+   "gate[func_2k]: ok load1=1.43 after 0s",
+   "gate[heredoc_10mb]: ok load1=1.43 after 0s",
+   "gate[pipe_200]: ok load1=1.56 after 0s",
+   "gate[pos_5000]: ok load1=1.68 after 0s",
+   "gate[read_loop_100k]: ok load1=1.68 after 0s",
+   "gate[spawn_true]: ok load1=1.71 after 0s",
+   "gate[startup_colon]: ok load1=1.52 after 0s",
+   "gate[startup_echo]: ok load1=1.52 after 0s",
+   "gate[string_ops]: ok load1=1.52 after 0s"
+  ],
+  "host": "htch-runtime"
+ },
+ "results": [
+  {
+   "case": "comsub_nest50",
+   "subject": {
+    "wall_med": 0.4121837949996916,
+    "user_med": 0.39257799999999987,
+    "sha256": "2c8a001ec3d8340fe2b5bcce84f78f0705a4cf9a112a6dfb274c791d402eb19a",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.05080792999979167,
+    "user_med": 0.015346000000000026,
+    "sha256": "2c8a001ec3d8340fe2b5bcce84f78f0705a4cf9a112a6dfb274c791d402eb19a",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 8.11258783818553,
+   "ratio_user": 25.581780268473818,
+   "stdout_match": true
+  },
+  {
+   "case": "declare_p_dump",
+   "subject": {
+    "wall_med": 0.1462737689998903,
+    "user_med": 0.1346860000000003,
+    "sha256": "8c87611a3504fb8baefee680db154acde4223b6f8d40cc758dfc3f78c9918d8c",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.1625357709999662,
+    "user_med": 0.1509649999999998,
+    "sha256": "8c87611a3504fb8baefee680db154acde4223b6f8d40cc758dfc3f78c9918d8c",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 0.8999481658712576,
+   "ratio_user": 0.8921670585897425,
+   "stdout_match": true
+  },
+  {
+   "case": "floor_flat",
+   "subject": {
+    "wall_med": 0.2903261850005947,
+    "user_med": 0.2821100000000003,
+    "sha256": "c87e6ed631b136afaff4de0426e9dae316fccbbc54782f1d6a78cfb638fb2792",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.03395458099930693,
+    "user_med": 0.029625999999999486,
+    "sha256": "c87e6ed631b136afaff4de0426e9dae316fccbbc54782f1d6a78cfb638fb2792",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 8.550427555166143,
+   "ratio_user": 9.522378991426626,
+   "stdout_match": true
+  },
+  {
+   "case": "floor_if",
+   "subject": {
+    "wall_med": 0.12855133500033844,
+    "user_med": 0.12104099999999995,
+    "sha256": "9b9fb39a916fbd780dccf5a824ff9fea793b2f9d02da0112860cc8089502542b",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.023108759000024293,
+    "user_med": 0.020221000000000267,
+    "sha256": "9b9fb39a916fbd780dccf5a824ff9fea793b2f9d02da0112860cc8089502542b",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 5.562883536939535,
+   "ratio_user": 5.985905741555727,
+   "stdout_match": true
+  },
+  {
+   "case": "floor_if_redir",
+   "subject": {
+    "wall_med": 0.11015549300009297,
+    "user_med": 0.08771599999999946,
+    "sha256": "30d9bd11ed3f116c74e640c9686b0d0dffb35fbbdb126682215062c658c189cb",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.022964982999837957,
+    "user_med": 0.014817999999999998,
+    "sha256": "30d9bd11ed3f116c74e640c9686b0d0dffb35fbbdb126682215062c658c189cb",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 4.796672089888777,
+   "ratio_user": 5.919557295181501,
+   "stdout_match": true
+  },
+  {
+   "case": "floor_redir",
+   "subject": {
+    "wall_med": 0.18533805000060966,
+    "user_med": 0.142061,
+    "sha256": "56fb3af0e67cb6a76e4a719aa83d449a5716c61c3d2ebc7f22ee73ed3f1342ca",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.04304067400062195,
+    "user_med": 0.024963999999999764,
+    "sha256": "56fb3af0e67cb6a76e4a719aa83d449a5716c61c3d2ebc7f22ee73ed3f1342ca",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 4.306114025954414,
+   "ratio_user": 5.690634513699781,
+   "stdout_match": true
+  },
+  {
+   "case": "func_20k",
+   "subject": {
+    "wall_med": 0.45340403899990633,
+    "user_med": 0.4362099999999991,
+    "sha256": "4cdcc360378cc2974d5f79ff376789a0bd6f923100d34eb0dbc16da9d9924170",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.1084563860003982,
+    "user_med": 0.10459299999999949,
+    "sha256": "4cdcc360378cc2974d5f79ff376789a0bd6f923100d34eb0dbc16da9d9924170",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 4.180519522365808,
+   "ratio_user": 4.170546786113805,
+   "stdout_match": true
+  },
+  {
+   "case": "func_2k",
+   "subject": {
+    "wall_med": 0.05244452400074806,
+    "user_med": 0.04718300000000042,
+    "sha256": "720d6f256256780f41d4e04ea57d21d323095bc7c3ebb6906a79fc7462c5977d",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.01453827800014551,
+    "user_med": 0.011982000000001491,
+    "sha256": "720d6f256256780f41d4e04ea57d21d323095bc7c3ebb6906a79fc7462c5977d",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 3.607340841894972,
+   "ratio_user": 3.9378234017688656,
+   "stdout_match": true
+  },
+  {
+   "case": "heredoc_10mb",
+   "subject": {
+    "wall_med": 0.7711888360008743,
+    "user_med": 0.4723880000000005,
+    "sha256": "c75200bdd59810d71f5fb6c9711d164ea86084862b7d499725c178ed9b8791bc",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.14211729599992395,
+    "user_med": 0.08510599999999968,
+    "sha256": "c75200bdd59810d71f5fb6c9711d164ea86084862b7d499725c178ed9b8791bc",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 5.426424915946099,
+   "ratio_user": 5.550583977627926,
+   "stdout_match": true
+  },
+  {
+   "case": "pipe_200",
+   "subject": {
+    "wall_med": 0.013123035999342392,
+    "user_med": 0.006097000000000463,
+    "sha256": "2cce3559115b54c34412dc233bc84100571b062a2defe17a23592cd243bbb99e",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.2171067929994024,
+    "user_med": 0.07628099999999982,
+    "sha256": "2cce3559115b54c34412dc233bc84100571b062a2defe17a23592cd243bbb99e",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 0.0604450732196966,
+   "ratio_user": 0.07992816035448509,
+   "stdout_match": true
+  },
+  {
+   "case": "pos_5000",
+   "subject": {
+    "wall_med": 0.18021762300031696,
+    "user_med": 0.14669800000000066,
+    "sha256": "2f5e68a8b796ffcd94af0f15d77cae665dc191de23123ab270e38a5d7d6f8e8a",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.025293855000199983,
+    "user_med": 0.019548000000000343,
+    "sha256": "2f5e68a8b796ffcd94af0f15d77cae665dc191de23123ab270e38a5d7d6f8e8a",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 7.124956753286207,
+   "ratio_user": 7.504501739308271,
+   "stdout_match": true
+  },
+  {
+   "case": "read_loop_100k",
+   "subject": {
+    "wall_med": 3.1101323840002806,
+    "user_med": 2.6299370000000017,
+    "sha256": "99c8803c8ee3efed6b79a4f12500aa2cd83b93f09f3b62d1a5d3eac57579abfd",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.8625594940003793,
+    "user_med": 0.5675599999999967,
+    "sha256": "99c8803c8ee3efed6b79a4f12500aa2cd83b93f09f3b62d1a5d3eac57579abfd",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 3.6057018740540494,
+   "ratio_user": 4.633760307280317,
+   "stdout_match": true
+  },
+  {
+   "case": "spawn_true",
+   "subject": {
+    "wall_med": 3.438129031999779,
+    "user_med": 0.24391800000000075,
+    "sha256": "948e4299756af26d6ee1811ffda747dd917bdff1dddccdd543810e6276d0d880",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.28792445399994904,
+    "user_med": 0.10270700000000232,
+    "sha256": "948e4299756af26d6ee1811ffda747dd917bdff1dddccdd543810e6276d0d880",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 11.941080322411196,
+   "ratio_user": 2.3748916821637787,
+   "stdout_match": true
+  },
+  {
+   "case": "startup_colon",
+   "subject": {
+    "wall_med": 0.0047192960005304485,
+    "user_med": 0.0011169999999989244,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rc_ok": true,
+    "runs": 30
+   },
+   "oracle": {
+    "wall_med": 0.0029462825004884508,
+    "user_med": 0.0009139999999998594,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rc_ok": true,
+    "runs": 30
+   },
+   "ratio_wall": 1.6017798699710764,
+   "ratio_user": 1.2221006564541534,
+   "stdout_match": true
+  },
+  {
+   "case": "startup_echo",
+   "subject": {
+    "wall_med": 0.004761574500207644,
+    "user_med": 0.0011009999999984643,
+    "sha256": "855fb79dadbca91eb8495650e283517a3fab12622d21c4b53a9dfe5188b53f40",
+    "rc_ok": true,
+    "runs": 30
+   },
+   "oracle": {
+    "wall_med": 0.0031600780002918327,
+    "user_med": 0.0,
+    "sha256": "855fb79dadbca91eb8495650e283517a3fab12622d21c4b53a9dfe5188b53f40",
+    "rc_ok": true,
+    "runs": 30
+   },
+   "ratio_wall": 1.5067901804221013,
+   "ratio_user": null,
+   "stdout_match": true
+  },
+  {
+   "case": "string_ops",
+   "subject": {
+    "wall_med": 2.4503403230000913,
+    "user_med": 2.419043999999996,
+    "sha256": "44cdbe2302c48996ffa650806bad63d28c0947d65072cbdf47f0d16c12fc69a3",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "oracle": {
+    "wall_med": 0.3527737979993617,
+    "user_med": 0.3481339999999946,
+    "sha256": "44cdbe2302c48996ffa650806bad63d28c0947d65072cbdf47f0d16c12fc69a3",
+    "rc_ok": true,
+    "runs": 5
+   },
+   "ratio_wall": 6.945924943678852,
+   "ratio_user": 6.948600251627343,
+   "stdout_match": true
+  }
+ ]
+}

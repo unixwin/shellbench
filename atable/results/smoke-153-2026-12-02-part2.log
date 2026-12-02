@@ -1,0 +1,18 @@
+comsub_nest50: wall 0.4122/0.0508 = 8.11x  user 0.3926/0.0153 = 25.58x  sha_match=True
+declare_p_dump: wall 0.1463/0.1625 = 0.90x  user 0.1347/0.1510 = 0.89x  sha_match=True
+floor_flat: wall 0.2903/0.0340 = 8.55x  user 0.2821/0.0296 = 9.52x  sha_match=True
+floor_if: wall 0.1286/0.0231 = 5.56x  user 0.1210/0.0202 = 5.99x  sha_match=True
+floor_if_redir: wall 0.1102/0.0230 = 4.80x  user 0.0877/0.0148 = 5.92x  sha_match=True
+floor_redir: wall 0.1853/0.0430 = 4.31x  user 0.1421/0.0250 = 5.69x  sha_match=True
+func_20k: wall 0.4534/0.1085 = 4.18x  user 0.4362/0.1046 = 4.17x  sha_match=True
+func_2k: wall 0.0524/0.0145 = 3.61x  user 0.0472/0.0120 = 3.94x  sha_match=True
+heredoc_10mb: wall 0.7712/0.1421 = 5.43x  user 0.4724/0.0851 = 5.55x  sha_match=True
+pipe_200: wall 0.0131/0.2171 = 0.06x  user 0.0061/0.0763 = 0.08x  sha_match=True
+pos_5000: wall 0.1802/0.0253 = 7.12x  user 0.1467/0.0195 = 7.50x  sha_match=True
+read_loop_100k: wall 3.1101/0.8626 = 3.61x  user 2.6299/0.5676 = 4.63x  sha_match=True
+spawn_true: wall 3.4381/0.2879 = 11.94x  user 0.2439/0.1027 = 2.37x  sha_match=True
+startup_colon: wall 0.0047/0.0029 = 1.60x  user 0.0011/0.0009 = 1.22x  sha_match=True
+startup_echo: wall 0.0048/0.0032 = 1.51x  user 0.0011/0.0000 = 0.00x  sha_match=True
+string_ops: wall 2.4503/0.3528 = 6.95x  user 2.4190/0.3481 = 6.95x  sha_match=True
+
+wrote results/smoke-153-2026-12-02-part2.json / .md
