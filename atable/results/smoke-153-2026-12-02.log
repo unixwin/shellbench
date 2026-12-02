@@ -1,0 +1,14 @@
+arith_200k: wall 3.0644/1.0704 = 2.86x  user 1.4923/0.5264 = 2.84x  sha_match=True
+arith_20k: wall 0.3104/0.1131 = 2.74x  user 0.1461/0.0529 = 2.76x  sha_match=True
+array_arith_read_8000: wall 0.1545/0.0355 = 4.35x  user 0.1244/0.0300 = 4.15x  sha_match=True
+array_braced_read_8000: wall 0.2589/0.0422 = 6.13x  user 0.2319/0.0396 = 5.85x  sha_match=True
+array_fill_30000: wall 0.4672/0.1114 = 4.20x  user 0.4511/0.1076 = 4.19x  sha_match=True
+array_fill_4000: wall 0.0682/0.0181 = 3.77x  user 0.0620/0.0151 = 4.10x  sha_match=True
+array_iterate_10000: wall 0.1366/0.0304 = 4.49x  user 0.1101/0.0240 = 4.60x  sha_match=True
+array_iterate_20000: wall 0.2465/0.0565 = 4.36x  user 0.2119/0.0484 = 4.38x  sha_match=True
+array_iterate_40000: wall 0.4779/0.1174 = 4.07x  user 0.4427/0.1006 = 4.40x  sha_match=True
+array_literal_100k: wall 0.3090/0.1979 = 1.56x  user 0.2747/0.1275 = 2.15x  sha_match=True
+assign_20k: wall 0.3057/0.0303 = 10.08x  user 0.2919/0.0269 = 10.84x  sha_match=True
+assoc_fill_100k: wall 1.7170/0.4011 = 4.28x  user 1.6483/0.3885 = 4.24x  sha_match=True
+big_scalar: wall 0.0716/0.0219 = 3.28x  user 0.0598/0.0167 = 3.57x  sha_match=True
+comsub_loop: wall 0.0440/0.3885 = 0.11x  user 0.0334/0.2216 = 0.15x  sha_match=True
