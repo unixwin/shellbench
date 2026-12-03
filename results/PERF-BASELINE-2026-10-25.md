@@ -112,3 +112,4 @@ ratio = rubash/GNU per-op 中位，<1 = rubash 快。可比 408 例（1 例不�
 - A 表源报告：`~/workspace/rubash-fix4/clusters/perf/REPORT.md`；原始数据 `~/workspace/rubash-fix4/clusters/perf/results/{release.jsonl, debug.jsonl, profile_release.txt, profile_debug.txt, startup_adjud.json}`；harness 在其 `harness/`（`bash harness/drive_rest.sh` 幂等续跑）。
 - B 表原始数据：本目录 `20261025-101340-gnu.{csv,json,md}`、`20261025-102548-rubash.{csv,json,md}`、`gap-v1.md`（全量逐例表）。
 - 套件本体：`~/workspace/shellbench/`（用例即数据 + 生成器；后续每轮优化跑完在此目录落新一期结果，并回填本文件的对照结论）。
+- Windows 腿（2026-12-03，rubash `acc2eab74` / niubash `66178b57` vs GNU 5.2.37 MSYS，同平台比值）：见 `WINDOWS-HOTSPOTS-2026-12-03.md` 与 `windows-x86_64/`——平台不同，**不得**与本文件的 Linux 数字横比（DESIGN §7.1）。
