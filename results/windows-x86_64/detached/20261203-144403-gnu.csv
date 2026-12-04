@@ -1,0 +1,8 @@
+id,category,title,kind,iters,status,min_ns,median_ns,p95_ns,ns_per_op,ops_per_s,min_ns_per_op,cpu_ns_per_op,iters_lo,slope_ns_per_op,slope_min_ns_per_op,cpu_slope_ns_per_op
+probe.colon_arg,probe,probe ': x' (dispatched floor),loop,10000,ok,101032000,114982000,127692700,11498.2,86970.1,10103.2,9375.0,1428,5368.5,5603.7,3645.6
+probe.true,probe,probe builtin true,loop,10000,ok,97027900,116025200,132488400,11602.5,86188.2,9702.8,10937.5,1428,6512.7,5869.7,7291.2
+probe.colon_var,probe,"probe : $v (expansion, no assignment)",loop,10000,ok,109611800,117442000,129174700,11744.2,85148.4,10961.2,12500.0,1428,6892.7,7076.3,7291.2
+probe.echo,probe,probe echo x (no redirect),loop,10000,ok,109347300,125032700,140846600,12503.3,79979.1,10934.7,12500.0,1428,6845.1,7216.4,7291.2
+probe.colon_devnull,probe,probe : >/dev/null,loop,10000,ok,250770100,254697800,259310400,25469.8,39262.2,25077.0,25000.0,1428,20414.1,21638.6,21873.5
+probe.echo_devnull,probe,probe echo x >/dev/null,loop,10000,ok,267315800,273056800,294320500,27305.7,36622.4,26731.6,28125.0,1428,22756.5,23022.5,23696.3
+probe.drv_user_repro,probe,probe driver while [ ]; printf %d; ((i++)) (rubash#3232 repro),script,21000,ok,303090100,323013300,363098500,15381.6,65012.8,14432.9,15625.0,3000,12894.3,12875.1,13020.8

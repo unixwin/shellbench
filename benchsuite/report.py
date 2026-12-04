@@ -7,9 +7,22 @@ import io
 import json
 import math
 
+# --metric name -> result field. ``wall`` is the historical per-op figure
+# (median wall / iters); ``slope`` needs a ``run --slope`` result.
+METRICS = {
+    "wall": "ns_per_op",
+    "wall-min": "min_ns_per_op",
+    "cpu": "cpu_ns_per_op",
+    "slope": "slope_ns_per_op",
+    "slope-min": "slope_min_ns_per_op",
+    "cpu-slope": "cpu_slope_ns_per_op",
+}
+
 
 def dump_json(meta: dict, results: list) -> str:
-    payload = {"meta": meta, "results": [r.to_dict() for r in results]}
+    payload = {"meta": meta,
+               "results": [r.to_dict() if hasattr(r, "to_dict") else r
+                           for r in results]}
     return json.dumps(payload, indent=1, ensure_ascii=False)
 
 
@@ -20,13 +33,21 @@ def load_json(text: str) -> dict:
 def dump_csv(results: list) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
+    # historical columns first, new ones appended (column-order stable)
     w.writerow(["id", "category", "title", "kind", "iters", "status",
-                "min_ns", "median_ns", "p95_ns", "ns_per_op", "ops_per_s"])
+                "min_ns", "median_ns", "p95_ns", "ns_per_op", "ops_per_s",
+                "min_ns_per_op", "cpu_ns_per_op", "iters_lo",
+                "slope_ns_per_op", "slope_min_ns_per_op",
+                "cpu_slope_ns_per_op"])
     for r in results:
         d = r.to_dict() if hasattr(r, "to_dict") else r
         w.writerow([d["id"], d["category"], d["title"], d["kind"], d["iters"],
                     d["status"], _n(d["min_ns"]), _n(d["median_ns"]),
-                    _n(d["p95_ns"]), _n(d["ns_per_op"]), _n(d["ops_per_s"])])
+                    _n(d["p95_ns"]), _n(d["ns_per_op"]), _n(d["ops_per_s"]),
+                    _n(d.get("min_ns_per_op")), _n(d.get("cpu_ns_per_op")),
+                    d.get("iters_lo") or "", _n(d.get("slope_ns_per_op")),
+                    _n(d.get("slope_min_ns_per_op")),
+                    _n(d.get("cpu_slope_ns_per_op"))])
     return buf.getvalue()
 
 
@@ -36,36 +57,52 @@ def _n(x) -> str:
     return "%.1f" % x if isinstance(x, float) else str(x)
 
 
-def _fmt_ns(ns: float) -> str:
-    if ns != ns:
+def _finite(x) -> bool:
+    return isinstance(x, (int, float)) and x == x and not math.isinf(x)
+
+
+def _fmt_ns(ns) -> str:
+    if not isinstance(ns, (int, float)) or ns != ns:
         return "-"
-    if ns >= 1e6:
+    if abs(ns) >= 1e6:
         return "%.2f ms" % (ns / 1e6)
-    if ns >= 1e3:
+    if abs(ns) >= 1e3:
         return "%.2f us" % (ns / 1e3)
     return "%.0f ns" % ns
 
 
 def dump_markdown(meta: dict, results: list) -> str:
     lines = ["# benchsuite run", ""]
-    for k in ("shell", "shell_version", "started", "platform", "reps",
-              "warmup", "loadavg_at_start"):
+    for k in ("shell", "shell_name", "shell_version", "shell_build",
+              "shell_sha256", "started", "platform", "platform_key", "reps",
+              "warmup", "slope", "target_run_ms", "caps", "priority",
+              "console", "console_attached", "interleaved_with",
+              "path_prepend", "loadavg_at_start", "quiet_at_start",
+              "quiet_at_end"):
         if k in meta:
             lines.append("- %s: %s" % (k, meta[k]))
     lines.append("")
+    dicts = [r.to_dict() if hasattr(r, "to_dict") else r for r in results]
+    na = [d for d in dicts if d["status"] == "inapplicable"]
+    if na:
+        lines.append("Not applicable on this platform (skipped, not timed): "
+                     "%d case(s) -- see status column." % len(na))
+        lines.append("")
     by_cat = {}
-    for r in results:
-        d = r.to_dict() if hasattr(r, "to_dict") else r
+    for d in dicts:
         by_cat.setdefault(d["category"], []).append(d)
     for cat in sorted(by_cat):
         lines.append("## %s" % cat)
         lines.append("")
-        lines.append("| case | kind | iters | median | p95 | per-op | ops/s | status |")
-        lines.append("|---|---|---|---|---|---|---|---|")
+        lines.append("| case | kind | iters | median | p95 | per-op | cpu/op "
+                     "| slope/op | ops/s | status |")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|")
         for d in sorted(by_cat[cat], key=lambda x: x["id"]):
-            lines.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
                 d["id"], d["kind"], d["iters"], _fmt_ns(d["median_ns"]),
                 _fmt_ns(d["p95_ns"]), _fmt_ns(d["ns_per_op"]),
+                _fmt_ns(d.get("cpu_ns_per_op")),
+                _fmt_ns(d.get("slope_ns_per_op")),
                 ("%.0f" % d["ops_per_s"]) if d["ops_per_s"] == d["ops_per_s"]
                 else "-", d["status"]))
         lines.append("")
@@ -76,25 +113,37 @@ def dump_markdown(meta: dict, results: list) -> str:
 # Baseline comparison / gap analysis
 # ---------------------------------------------------------------------------
 
-def compare(new: dict, base: dict) -> list:
-    """Row per case present in either run, keyed on ns_per_op medians."""
+def compare(new: dict, base: dict, metric: str = "wall") -> list:
+    """Row per case present in either run, keyed on the chosen per-op metric.
+
+    A row gets a ratio only when both sides are ``ok`` and both values are
+    finite and positive (a slope can come out <= 0 inside noise; such a row
+    is unmeasurable, not a 0x win).
+    """
+    key = METRICS[metric]
     nmap = {r["id"]: r for r in new["results"]}
     bmap = {r["id"]: r for r in base["results"]}
     rows = []
     for cid in sorted(set(nmap) | set(bmap)):
         n, b = nmap.get(cid), bmap.get(cid)
+        nv = n.get(key) if n else None
+        bv = b.get(key) if b else None
         row = {"id": cid,
                "category": (n or b)["category"],
-               "new_ns": n["ns_per_op"] if n else None,
-               "base_ns": b["ns_per_op"] if b else None,
+               "new_ns": nv,
+               "base_ns": bv,
                "new_status": n["status"] if n else "missing",
                "base_status": b["status"] if b else "missing"}
-        if n and b and n["status"] == "ok" and b["status"] == "ok":
-            row["ratio"] = n["ns_per_op"] / b["ns_per_op"]
+        if (n and b and n["status"] == "ok" and b["status"] == "ok"
+                and _finite(nv) and _finite(bv) and nv > 0 and bv > 0):
+            row["ratio"] = nv / bv
             row["delta_pct"] = (row["ratio"] - 1.0) * 100.0
         else:
             row["ratio"] = None
             row["delta_pct"] = None
+            if (n and b and n["status"] == "ok" and b["status"] == "ok"):
+                # both ran, but this metric is missing/non-positive
+                row["new_status"] = row["base_status"] = "no-%s" % metric
         rows.append(row)
     return rows
 
@@ -114,7 +163,8 @@ def flag_rows(rows: list, threshold_pct: float = 5.0) -> list:
 
 
 def gap_tiers(rows: list, subject: str, reference: str,
-              lead: float = 0.98, close: float = 1.10) -> str:
+              lead: float = 0.98, close: float = 1.10, metric: str = "wall",
+              warnings=()) -> str:
     """Tiered gap table: rows are compare(subject vs reference) rows where
     ratio = subject_time / reference_time (<1 means subject is faster)."""
     buckets = {"lead": [], "close": [], "behind": [], "na": []}
@@ -128,14 +178,17 @@ def gap_tiers(rows: list, subject: str, reference: str,
         else:
             buckets["behind"].append(r)
     total = sum(1 for r in rows if r["ratio"] is not None)
-    lines = ["# Gap table: %s vs %s" % (subject, reference), "",
-             "ratio = %s time / %s time (per-op median). <1.00 = %s faster."
-             % (subject, reference, subject), "",
-             "- **leading** (ratio <= %.2f): %d" % (lead, len(buckets["lead"])),
-             "- **close** (%.2f < ratio <= %.2f): %d" % (lead, close, len(buckets["close"])),
-             "- **behind** (ratio > %.2f): %d" % (close, len(buckets["behind"])),
-             "- compared cases: %d, unmeasurable: %d" % (total, len(buckets["na"])),
-             ""]
+    lines = ["# Gap table: %s vs %s" % (subject, reference), ""]
+    for w in warnings:
+        lines.append("> **WARNING:** %s" % w)
+        lines.append("")
+    lines += ["ratio = %s time / %s time (metric: %s = %s). <1.00 = %s faster."
+              % (subject, reference, metric, METRICS[metric], subject), "",
+              "- **leading** (ratio <= %.2f): %d" % (lead, len(buckets["lead"])),
+              "- **close** (%.2f < ratio <= %.2f): %d" % (lead, close, len(buckets["close"])),
+              "- **behind** (ratio > %.2f): %d" % (close, len(buckets["behind"])),
+              "- compared cases: %d, unmeasurable: %d" % (total, len(buckets["na"])),
+              ""]
     # category rollup: median ratio per category
     from statistics import median
     by_cat = {}

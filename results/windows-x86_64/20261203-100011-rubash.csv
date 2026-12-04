@@ -1,0 +1,62 @@
+id,category,title,kind,iters,status,min_ns,median_ns,p95_ns,ns_per_op,ops_per_s,min_ns_per_op,cpu_ns_per_op,iters_lo,slope_ns_per_op,slope_min_ns_per_op,cpu_slope_ns_per_op
+startup.empty_c,startup,shell -c ':',process,1000,ok,23577200,25721100,28351200,25721100,38.9,23577200,31250000,,,,
+startup.true_c,startup,shell -c 'true',process,1000,ok,25808700,29716200,47016300,29716200,33.7,25808700,15625000,,,,
+startup.assign_c,startup,shell -c assignments,process,1000,ok,21608900,23404200,44431300,23404200,42.7,21608900,31250000,,,,
+startup.norc_c,startup,shell --norc -c ':',process,1000,ok,22438000,27257100,29133000,27257100,36.7,22438000,15625000,,,,
+startup.script_noop,startup,script file ':',process,1000,ok,24123400,25779300,31855900,25779300,38.8,24123400,15625000,,,,
+startup.script_small,startup,script file: assigns + fn def,process,1000,ok,23959500,24509800,26783200,24509800,40.8,23959500,15625000,,,,
+startup.login_c,startup,--login -c ':' (profile fixture),process,1000,ok,22183300,25939800,72307300,25939800,38.6,22183300,15625000,,,,
+startup.interactive_c,startup,-i -c ':' (rc fixture),process,1000,ok,21415000,23886200,27463500,23886200,41.9,21415000,15625000,,,,
+startup.biglib_source,startup,source 2000-function library,process,2000,ok,154620700,177357300,196457300,177357300,5.6,154620700,171875000,,,,
+startup.subshell_c,startup,shell -c '( : )',process,1000,ok,18374200,23744800,27211800,23744800,42.1,18374200,15625000,,,,
+startup.version_only,startup,shell --version,process,1000,ok,17111100,21639300,22889200,21639300,46.2,17111100,15625000,,,,
+startup.posix_c,startup,shell --posix -c ':',process,1000,ok,18440400,22346900,27987500,22346900,44.7,18440400,15625000,,,,
+startup.noprofile_login_c,startup,"--login --noprofile -c ':' (profile present, skipped)",process,1000,ok,18411600,20808600,28126300,20808600,48.1,18411600,15625000,,,,
+startup.lad_env@10,startup,startup with 10 environment variables,process,1000,ok,20435400,24083800,32129600,24083800,41.5,20435400,15625000,,,,
+startup.lad_env@100,startup,startup with 100 environment variables,process,1000,ok,26112600,29334100,38255800,29334100,34.1,26112600,31250000,,,,
+startup.lad_env@1000,startup,startup with 1000 environment variables,process,1000,ok,31538800,42521600,48792400,42521600,23.5,31538800,31250000,,,,
+startup.lad_pathmiss@5,startup,command lookup miss over 5 PATH dirs,process,1000,inapplicable,,,,,,,,,,,
+startup.lad_pathmiss@25,startup,command lookup miss over 25 PATH dirs,process,1000,inapplicable,,,,,,,,,,,
+startup.lad_pathmiss@100,startup,command lookup miss over 100 PATH dirs,process,1000,inapplicable,,,,,,,,,,,
+startup.lad_pathhit@25,startup,command -v hit after 25 PATH dirs,process,1000,inapplicable,,,,,,,,,,,
+startup.lad_pathhit@100,startup,command -v hit after 100 PATH dirs,process,1000,inapplicable,,,,,,,,,,,
+startup.lad_rc@10,startup,-i startup with 10-line .bashrc,process,1000,ok,29612200,34074100,50536900,34074100,29.3,29612200,15625000,,,,
+startup.lad_rc@200,startup,-i startup with 200-line .bashrc,process,1000,ok,38606500,42800800,49257300,42800800,23.4,38606500,31250000,,,,
+startup.lad_rc@2000,startup,-i startup with 2000-line .bashrc,process,1000,ok,183464800,199326600,318629000,199326600,5.0,183464800,156250000,,,,
+probe.colon,probe,probe bare ':' (loop-machinery floor),loop,40000,ok,66110900,70227600,85246300,1755.7,569576.6,1652.8,1953.1,5714,902.7,982.8,1367.2
+probe.true,probe,probe builtin true,loop,10000,ok,186763300,198626600,204525700,19862.7,50345.7,18676.3,18750.0,1428,17374.1,16168.4,16405.2
+probe.assign_lit,probe,probe x=hello (literal assignment),loop,10000,ok,144343500,152075200,160617100,15207.5,65756.9,14434.4,14062.5,1428,12189.3,11662.7,10936.8
+probe.assign_var,probe,probe x=$v (plain reference),loop,10000,ok,145010000,153357800,173187900,15335.8,65207.0,14501.0,14062.5,1428,12550.9,12206.0,10936.8
+probe.colon_var,probe,"probe : $v (expansion, no assignment)",loop,10000,ok,190465500,251185300,261828500,25118.5,39811.2,19046.5,25000.0,1428,23063.3,17224.0,23696.3
+probe.echo,probe,probe echo x (no redirect),loop,10000,ok,1181456500,1224961400,1304138300,122496.1,8163.5,118145.6,59375.0,1428,120496.3,116359.8,56506.6
+probe.colon_devnull,probe,probe : >/dev/null,loop,10000,ok,569541600,769780700,832566000,76978.1,12990.7,56954.2,75000.0,1428,74379.3,55425.9,72911.8
+probe.echo_devnull,probe,probe echo x >/dev/null,loop,10000,ok,822748500,866898900,1017043800,86689.9,11535.4,82274.9,85937.5,1428,83333.0,79659.1,83848.6
+probe.colon_devnull_append,probe,probe : >>/dev/null,loop,10000,ok,675630800,721711300,1261585500,72171.1,13856.0,67563.1,71875.0,1428,70122.5,66079.8,71089.0
+probe.colon_stderr_devnull,probe,probe : 2>/dev/null,loop,10000,ok,771198500,848059800,984912000,84806.0,11791.6,77119.9,82812.5,1428,81213.0,74712.6,80203.0
+probe.colon_dup,probe,"probe : 2>&1 (dup only, no open)",loop,10000,ok,422191700,458496600,474804600,45849.7,21810.4,42219.2,45312.5,1428,43261.2,40654.0,43747.1
+probe.colon_file,probe,probe : >probe.tmp (real file truncate),loop,10000,ok,2934596400,3003468800,3297036800,300346.9,3329.5,293459.6,296875.0,1428,291482.2,290475.9,293470.0
+probe.colon_devnull_var,probe,probe : $v >/dev/null (expansion + redirect),loop,10000,ok,844985200,916907500,976964500,91690.8,10906.2,84498.5,90625.0,1428,88792.0,81167.8,87494.2
+probe.op_default,probe,probe x=${v:-DEF},loop,10000,ok,252426900,287979700,310779300,28798.0,34724.7,25242.7,28125.0,1428,26756.7,24256.5,25519.1
+probe.op_length,probe,probe x=${#v},loop,10000,ok,310221200,347473100,364613900,34747.3,28779.2,31022.1,34375.0,1428,32843.8,29747.2,32810.3
+probe.op_trim,probe,probe x=${v#h},loop,10000,ok,327525300,378563100,393214500,37856.3,26415.7,32752.5,37500.0,1428,34599.7,31207.2,34633.1
+probe.op_replace,probe,probe x=${v/o/0},loop,10000,ok,402838400,438407600,446335200,43840.8,22809.8,40283.8,40625.0,1428,38645.8,36502.7,38278.7
+probe.op_substr,probe,probe x=${v:1:2},loop,10000,ok,559947700,578574800,626244600,57857.5,17283.8,55994.8,57812.5,1428,54004.5,53880.1,54683.9
+probe.op_assign_default,probe,probe x=${v:=DEF},loop,10000,ok,356556700,397183700,588533000,39718.4,25177.3,35655.7,35937.5,1428,34879.7,32436.1,32810.3
+probe.op_nested,probe,probe x=${u:-${u2:-$v}},loop,10000,ok,418923300,515809000,817087500,51580.9,19387.0,41892.3,42187.5,1428,46981.4,38315.3,40101.5
+probe.func_call,probe,probe f (empty function call),loop,10000,ok,491432400,562421200,647285100,56242.1,17780.3,49143.2,50000.0,1428,50785.0,44529.7,47392.7
+probe.test_bracket,probe,probe [ $v = hello ],loop,10000,ok,328266700,354758300,781735900,35475.8,28188.2,32826.7,32812.5,1428,29478.5,30125.5,30987.5
+probe.test_dbracket,probe,probe [[ $v == hello ]],loop,10000,ok,186089200,208438700,276036600,20843.9,47975.7,18608.9,20312.5,1428,17854.9,16255.6,18228.0
+probe.test_builtin,probe,probe test $v = hello,loop,10000,ok,305728000,494830500,1038635300,49483.1,20208.9,30572.8,29687.5,1428,48196.1,27601.2,27341.9
+probe.arith_cmd,probe,probe ((n += 1)),loop,10000,ok,144204300,163414700,477492800,16341.5,61194.0,14420.4,14062.5,1428,11985.8,11241.5,10936.8
+probe.readonly_p,probe,probe readonly -p NAME,loop,10000,ok,1149165900,1233214400,1548062900,123321.4,8108.9,114916.6,112500.0,1428,119141.0,112007.9,109367.7
+probe.shift_reset,probe,probe set -- a b c; shift,loop,10000,ok,376773800,394746000,812528100,39474.6,25332.7,37677.4,35937.5,1428,32668.6,35326.3,34633.1
+probe.getopts_one,probe,probe OPTIND=1; getopts a o,loop,10000,ok,411822800,453131600,757912700,45313.2,22068.6,41182.3,39062.5,1428,40217.3,37746.7,36455.9
+probe.declare_i,probe,probe declare -i n=1+2,loop,10000,ok,914232100,1030233000,2122822300,103023.3,9706.5,91423.2,87500.0,1428,99865.6,88503.5,85671.4
+probe.drv_for_arith,probe,probe driver for ((i=0; i<N; i++)); do :; done,script,21000,ok,50590400,79311200,105841600,3776.7,264779.8,2409.1,2232.1,3000,906.8,1054.1,1736.1
+probe.drv_while_arith,probe,probe driver while ((i < N)); do ((i++)); done,script,21000,ok,342455600,440540300,568507900,20978.1,47668.7,16307.4,15625.0,3000,15729.0,14676.7,14756.9
+probe.drv_while_test,probe,probe driver while [ $i -lt N ]; do ((i++)); done,script,21000,ok,562880000,641129100,2221793700,30530.0,32754.7,26803.8,26785.7,3000,28714.8,25363.1,25173.6
+probe.drv_while_dbracket,probe,probe driver while [[ $i -lt N ]]; do ((i++)); done,script,21000,ok,507856700,537274600,593998000,25584.5,39086.2,24183.7,25297.6,3000,23914.5,23360.9,25173.6
+probe.drv_while_colon_test,probe,probe driver while :; do [ $i -ge N ] && break; ((i++)); done,script,21000,ok,934562800,983120700,1344560600,46815.3,21360.6,44503.0,45386.9,3000,45164.4,43115.7,44270.8
+probe.drv_user_repro,probe,probe driver while [ ]; printf %d; ((i++)) (rubash#3232 repro),script,21000,ok,1658551400,1736374900,1883120600,82684.5,12094.2,78978.6,79613.1,3000,81315.5,78228.4,78125.0
+probe.spawn_k0,probe,"probe external true, inherited env only",loop,100,ok,1772554100,2356264300,19687731900,23562643.0,42.4,17725541.0,20937500.0,14,23280695.3,17610288.4,20712209.3
+probe.spawn_k500,probe,"probe external true, +500 exported vars (rubash#4350)",loop,100,ok,1941863200,2003823300,2127157300,20038233.0,49.9,19418632.0,19062500.0,14,19649431.4,18984433.7,18531976.7

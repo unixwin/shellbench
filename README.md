@@ -23,17 +23,65 @@ python3 bench.py list
 # time a shell (writes results/<stamp>-<name>.{json,csv,md})
 python3 bench.py run --shell /path/to/shell --name myshell
 
-# tiered gap table: subject vs reference
-python3 bench.py run --shell /path/to/gnu-bash --name gnu
-python3 bench.py gap results/<stamp>-myshell.json results/<stamp>-gnu.json
+# preferred for gap tables: subject and reference in ONE interleaved pass,
+# with the slope metric (start-up cancels; see "Metrics" below)
+python3 bench.py run --shell /path/to/shell --shell /path/to/gnu-bash \
+    --name myshell --name gnu --slope
+python3 bench.py gap results/<stamp>-myshell.json results/<stamp>-gnu.json \
+    --metric slope
 
 # regression gate against a saved baseline (exit code != 0 on regressions)
 python3 bench.py run --shell /path/to/shell --save-baseline base.json
 python3 bench.py compare results/<new>.json --baseline base.json
+
+# issue-mapped hotspot report (rubash#3232/#4324/#4325 families + bars)
+python3 bench.py run --shell rubash --shell gnu-bash --name rubash --name gnu \
+    --select tools/panels/issue-hotspots.txt --slope
+python3 tools/hotspots.py results/<stamp>-rubash.json results/<stamp>-gnu.json
 ```
 
-Useful filters on `list`/`run`: `--category strings`, `--tag spawn`,
-`--filter 'arrays\..*@1000'`, `--limit N`, `--reps N`, `--warmup N`.
+Filters on `list`/`run`: `--category strings`, `--tag spawn`,
+`--filter 'arrays\..*@1000'`, `--select FILE` (one id regex per line),
+`--limit N`. Timing knobs on `run`: `--reps N`, `--warmup N`, `--slope`,
+`--target-ms MS`. Conditions: `--caps auto|all|<profile>|<list>`,
+`--env K=V`, `--path-prepend DIR`, `--workroot DIR` (case workdirs; deleted
+after the run unless `--keep-work`), Windows-only `--priority` and
+`--console`. A killed run keeps every finished case in
+`<stamp>-<name>.partial.jsonl`; `--resume <stamp>` continues it.
+
+## Metrics
+
+Every result row carries, per case: `ns_per_op` (median wall / iters --
+the historical figure), `min_ns_per_op`, `cpu_ns_per_op` (user+sys of the
+whole process tree), and with `--slope` the **marginal** cost
+`slope_ns_per_op` = (median wall @iters - median wall @iters/7) /
+(iters - iters/7), plus its best-rep variant `slope_min_ns_per_op`.
+`gap`/`compare` take `--metric wall|wall-min|cpu|slope|slope-min|cpu-slope`.
+Use the slope for loop cases whenever the shells' start-up costs differ:
+on Windows GNU bash (MSYS) starts in 46–65 ms vs 21–30 ms for rubash,
+which inflates GNU's wall-per-op by up to ~4 us at the ~200 ms autorange
+target.
+
+## Running on Windows
+
+- **Check what binary you are measuring.** On a machine with niubash
+  installed, `bash.exe` faces (including a `C:\Program Files\Git\bin\bash.exe`
+  launcher) can be hardlinks to / forwarders of `niu.exe`, and rubash/niu
+  answer `--version` with a GNU-bash-shaped banner (MSYS persona). The
+  runner records each binary's sha256, full banner, `build:` line and the
+  shell's own `$BASH`; `gap` refuses cross-platform pairs and warns when
+  subject and reference resolve to the same executable. A real GNU bash
+  is Git for Windows' `usr\bin\bash.exe` (msys-2.0.dll beside it).
+- Give every shell the same external tools: `--path-prepend
+  <Git>\usr\bin` (otherwise MSYS bash finds no `seq`/`cat`/`ls` on a
+  Windows PATH while rubash/niu may resolve their own).
+- Console attachment is a measurement condition (recorded as
+  `console_attached`): console API calls are round-trips to conhost.
+  `--console detached` runs the shell without one (output-path A/B only).
+- On a machine shared with builds use `--priority above`, put
+  `--workroot` on a roomy drive, and read `quiet_at_start`/`quiet_at_end`
+  in the result meta before quoting anything.
+- `atable/run.py` runs natively too (no taskset/nice there; CPU-busy gate).
 
 ## How it works
 
@@ -49,8 +97,13 @@ Useful filters on `list`/`run`: `--category strings`, `--tag spawn`,
   output regex): a fast wrong run is not data. Loop cases are
   auto-ranged toward ~200 ms per repetition; reports carry
   min / median / p95, ns-per-op and ops/s.
-- Results record their own conditions (shell version string, platform,
-  start-of-run load) — numbers without conditions are not quotable.
+- Several `--shell`s are timed **interleaved** in one pass (the starting
+  shell rotates every rep), so machine drift lands on all of them alike.
+- Results record their own conditions (binary identity, platform key,
+  start/end machine load, priority, console, PATH changes) — numbers
+  without conditions are not quotable.
+- Cases needing a platform capability (`cap:*` tags) the host profile
+  lacks are reported `inapplicable` and not run.
 
 v1 corpus: **409 cases, 16 categories** — startup, parsing, parameter
 expansion, arithmetic, builtins, strings, arrays, control flow,
@@ -68,8 +121,18 @@ platform-applicability tags (`cap:*` — e.g. `cap:posix-signals`,
 DESIGN.md section 7.1 for the cross-platform discipline (gap ratios
 are same-platform pairs only, baselines are archived per platform).
 
+Current corpus: **4341 cases, 20 categories** — v2 plus the `hotloop`
+per-op dispatch matrices (3523 cases, generators/hotloop_*.py) and the
+`probe` category (39 stable-id acceptance probes for the open rubash
+performance issues, generators/probe_gen.py). Since 2026-12-03 every
+case (not only v2) carries its `cap:*` tags; 113 cases are inapplicable
+on the Windows profile.
+
 ## Discipline
 
 Benchmark on a quiet machine (on this project's box: load < 2 and no
 compiler running) or the numbers are noise. Never compare numbers
-collected on different machines; re-baseline instead.
+collected on different machines; re-baseline instead. When a quiet
+window is impossible (shared CI/agent hosts), interleave the shells in
+one pass, use `--slope` and the noise column of `tools/hotspots.py`,
+and quote ratios rather than absolute times.

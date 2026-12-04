@@ -80,9 +80,28 @@
 
 ```sh
 ./run.sh <subject-shell> <oracle-shell> [--reps N] [--only REGEX] [--out BASE]
+# 任意平台（含 Windows，无需 bash）：
+python3 run.py --subject <subject> --oracle <oracle> [--reps N] [--only REGEX]
 ```
 
-结果落 `results/`（.json + .md）。2026-10-28 轮的后续比值（供形状对照，
+结果落 `results/`（.json + .md）。
+
+2026-12-03 起 `run.py` 跨平台（此前 `import resource`、`/proc/loadavg`、
+`pgrep`、`taskset`、`os.uname()` 使其在 Windows 上无法启动）：
+
+- 墙钟与 user 时间经 `benchsuite.proctime` 采集：Linux 为
+  RUSAGE_CHILDREN（同前），Windows 为 Job 对象记账（覆盖整棵进程树）；
+  Windows 的 CPU 时间是 ~15.6 ms 滴答粒度，user 中位低于 4 个滴答时
+  user 比值记 `n/m`；
+- 采样门：无 cargo/rustc 在跑 + Linux load1 ≤ 2.0 / Windows 整机 CPU
+  忙碌率 ≤ `--max-busy`（默认 25%）；等待上限 `--gate-wait`（默认
+  240 s），超时照跑并在 gate log 记 `LOAD-FLAGGED`；
+- 绑核：Linux 有 taskset/nice 时照旧 `taskset -c <--cpu> nice -n 10`
+  （`--no-pin` 关闭）；Windows 不绑核，可 `--priority above`；
+- 主体/参照逐 rep 交错且先手交替（启动两例亦然）；md 增 `rc` 列，
+  meta 记两侧二进制身份（sha256、版本横幅、`build:` 行）与平台键；
+- Windows 上用 `--path-prepend <Git>\usr\bin` 让两壳用同一套 `seq`/
+  `cat`/`true`（`spawn_true` 的 `/bin/true` 两壳均可解析）。2026-10-28 轮的后续比值（供形状对照，
 非本机数字）：array_arith_read_8000 2.99x、pipe_200 0.045x、
 comsub_loop 0.107x、heredoc_10mb 4.05x、big_scalar 4.85x、
 declare_p_dump 4.10x、array_literal_100k 3.87x、floor_if_redir ~9.4x
