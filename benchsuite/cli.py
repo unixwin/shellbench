@@ -227,7 +227,7 @@ def cmd_run(args) -> int:
         base = os.path.join(args.out, "%s-%s" % (stamp, name))
         with open(base + ".json", "w", encoding="utf-8") as f:
             f.write(dump_json(meta, res))
-        with open(base + ".csv", "w", encoding="utf-8") as f:
+        with open(base + ".csv", "w", encoding="utf-8", newline="") as f:
             f.write(dump_csv(res))
         with open(base + ".md", "w", encoding="utf-8") as f:
             f.write(dump_markdown(meta, res))
