@@ -22,7 +22,7 @@ Fixture contents starting with ``@gen:`` are produced host-side by
 :mod:`benchsuite.fixtures` (e.g. ``@gen:lines:100000``).
 
 Per-result metrics: ``ns_per_op`` (median wall / iters; per launch for
-``process``), ``cpu_ns_per_op`` (median user+sys of the process tree /
+``process``), ``cpu_ns_per_op`` (median user+sys in one CPU scope /
 iters) and, when the run used ``--slope``, ``slope_ns_per_op``: the
 marginal cost ``(median wall @iters - median wall @iters_lo) /
 (iters - iters_lo)``, in which start-up, setup and epilogue cancel.
@@ -88,12 +88,32 @@ class CaseResult:
     error: str = ""
     verified: bool = False
     cpu_ns: list = field(default_factory=list)      # user+sys per rep
-    cpu_scope: str = ""                             # tree | process | ""
+    cpu_scope: str = ""                             # tree | process | mixed | unsupported
     # slope arm (``run --slope``): the same case at iters_lo, timed in the
     # same interleaved reps; 0 = no slope arm
     iters_lo: int = 0
     runs_lo_ns: list = field(default_factory=list)
     cpu_lo_ns: list = field(default_factory=list)
+    cpu_scopes: list = field(default_factory=list)
+    cpu_lo_scopes: list = field(default_factory=list)
+
+    def record_cpu(self, ns, scope, *, low: bool) -> None:
+        """Keep the scope of each timed launch, including the slope arm."""
+        scope = scope if ns is not None and scope else "unsupported"
+        if self.cpu_scope and self.cpu_scope != scope:
+            self.cpu_scope = "mixed"
+        else:
+            self.cpu_scope = scope
+        if low:
+            self.cpu_lo_ns.append(ns)
+            self.cpu_lo_scopes.append(scope)
+        else:
+            self.cpu_ns.append(ns)
+            self.cpu_scopes.append(scope)
+
+    @property
+    def _cpu_unavailable(self) -> bool:
+        return self.cpu_scope in ("mixed", "unsupported")
 
     @property
     def median_ns(self) -> float:
@@ -124,6 +144,8 @@ class CaseResult:
 
     @property
     def cpu_ns_per_op(self) -> float:
+        if self._cpu_unavailable:
+            return float("nan")
         m = _median(self.cpu_ns)
         if self.kind == "process":
             return m
@@ -153,7 +175,8 @@ class CaseResult:
 
     @property
     def cpu_slope_ns_per_op(self) -> float:
-        if not (self.iters_lo and self.cpu_lo_ns and self.cpu_ns):
+        if self._cpu_unavailable or not (self.iters_lo and self.cpu_lo_ns
+                                        and self.cpu_ns):
             return float("nan")
         return _slope(self.cpu_ns, self.cpu_lo_ns, self.iters - self.iters_lo)
 
@@ -176,11 +199,14 @@ class CaseResult:
             "min_ns_per_op": self.min_ns_per_op,
             "cpu_ns": self.cpu_ns,
             "cpu_scope": self.cpu_scope,
-            "cpu_ns_per_op": self.cpu_ns_per_op,
+            "cpu_scopes": self.cpu_scopes,
+            "cpu_ns_per_op": None if self._cpu_unavailable else self.cpu_ns_per_op,
             "iters_lo": self.iters_lo,
             "runs_lo_ns": self.runs_lo_ns,
             "cpu_lo_ns": self.cpu_lo_ns,
+            "cpu_lo_scopes": self.cpu_lo_scopes,
             "slope_ns_per_op": self.slope_ns_per_op,
             "slope_min_ns_per_op": self.slope_min_ns_per_op,
-            "cpu_slope_ns_per_op": self.cpu_slope_ns_per_op,
+            "cpu_slope_ns_per_op": (None if self._cpu_unavailable
+                                    else self.cpu_slope_ns_per_op),
         }

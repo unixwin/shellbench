@@ -52,10 +52,17 @@ after the run unless `--keep-work`), Windows-only `--priority` and
 ## Metrics
 
 Every result row carries, per case: `ns_per_op` (median wall / iters --
-the historical figure), `min_ns_per_op`, `cpu_ns_per_op` (user+sys of the
-whole process tree), and with `--slope` the **marginal** cost
+the historical figure), `min_ns_per_op`, `cpu_ns_per_op` (user + system CPU
+time per operation), and with `--slope` the **marginal** cost
 `slope_ns_per_op` = (median wall @iters - median wall @iters/7) /
 (iters - iters/7), plus its best-rep variant `slope_min_ns_per_op`.
+The runner records each timed launch's CPU scope in `cpu_scopes` and
+`cpu_lo_scopes` (the low iteration arm). The row's `cpu_scope` is `tree`
+for process-tree accounting, `process` for the Windows parent-only fallback,
+or `unsupported` when counters are unavailable. A change of scope across
+timed launches gives `mixed`. For `mixed` and `unsupported`, CPU aggregates
+are null in JSON and blank in CSV. Wall measurements remain available.
+
 `gap`/`compare` take `--metric wall|wall-min|cpu|slope|slope-min|cpu-slope`.
 Use the slope for loop cases whenever the shells' start-up costs differ:
 on Windows GNU bash (MSYS) starts in 46–65 ms vs 21–30 ms for rubash,

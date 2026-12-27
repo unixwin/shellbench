@@ -38,7 +38,7 @@ def dump_csv(results: list) -> str:
                 "min_ns", "median_ns", "p95_ns", "ns_per_op", "ops_per_s",
                 "min_ns_per_op", "cpu_ns_per_op", "iters_lo",
                 "slope_ns_per_op", "slope_min_ns_per_op",
-                "cpu_slope_ns_per_op"])
+                "cpu_slope_ns_per_op", "cpu_scope"])
     for r in results:
         d = r.to_dict() if hasattr(r, "to_dict") else r
         w.writerow([d["id"], d["category"], d["title"], d["kind"], d["iters"],
@@ -47,7 +47,7 @@ def dump_csv(results: list) -> str:
                     _n(d.get("min_ns_per_op")), _n(d.get("cpu_ns_per_op")),
                     d.get("iters_lo") or "", _n(d.get("slope_ns_per_op")),
                     _n(d.get("slope_min_ns_per_op")),
-                    _n(d.get("cpu_slope_ns_per_op"))])
+                    _n(d.get("cpu_slope_ns_per_op")), d.get("cpu_scope", "")])
     return buf.getvalue()
 
 
@@ -101,7 +101,8 @@ def dump_markdown(meta: dict, results: list) -> str:
             lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
                 d["id"], d["kind"], d["iters"], _fmt_ns(d["median_ns"]),
                 _fmt_ns(d["p95_ns"]), _fmt_ns(d["ns_per_op"]),
-                _fmt_ns(d.get("cpu_ns_per_op")),
+                (d["cpu_scope"] if d.get("cpu_scope") in ("mixed", "unsupported")
+                 else _fmt_ns(d.get("cpu_ns_per_op"))),
                 _fmt_ns(d.get("slope_ns_per_op")),
                 ("%.0f" % d["ops_per_s"]) if d["ops_per_s"] == d["ops_per_s"]
                 else "-", d["status"]))

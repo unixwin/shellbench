@@ -79,6 +79,7 @@ class _Arm:
         res.status, res.error = status, error
         res.runs_ns, res.cpu_ns = [], []
         res.runs_lo_ns, res.cpu_lo_ns = [], []
+        res.cpu_scope, res.cpu_scopes, res.cpu_lo_scopes = "", [], []
         self.live = False
 
 
@@ -246,14 +247,11 @@ class Runner:
                 arm.fail("verify-failed", "timed run rc=%s" % r.rc)
                 return
             cpu = (r.user_ns + r.sys_ns) if r.user_ns is not None else None
-            if r.cpu_scope:
-                arm.res.cpu_scope = r.cpu_scope
+            arm.res.record_cpu(cpu, r.cpu_scope, low=(leg == "lo"))
             if leg == "hi":
                 arm.res.runs_ns.append(r.wall_ns)
-                arm.res.cpu_ns.append(cpu)
             else:
                 arm.res.runs_lo_ns.append(r.wall_ns)
-                arm.res.cpu_lo_ns.append(cpu)
 
     # -- whole-case entry points ----------------------------------------------
     def run_case(self, case: Case) -> CaseResult:
