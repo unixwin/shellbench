@@ -62,6 +62,13 @@ def slope_capable(case: Case) -> bool:
     return False
 
 
+def _launch_error(what: str, err: str, case: Case) -> str:
+    """Error text of a failed launch; a timeout names the limit it hit."""
+    if err == "timeout":
+        return "%s timeout after %g s" % (what, case.timeout)
+    return "%s %s" % (what, err)
+
+
 class _Arm:
     """One shell's prepared state for one case."""
 
@@ -173,7 +180,7 @@ class Runner:
         r = self._launch(arm.argv, workdir, arm.env, case.timeout,
                          capture=True)
         if r.err:
-            arm.fail(r.err, "verify run %s" % r.err)
+            arm.fail(r.err, _launch_error("verify run", r.err, case))
             return arm
         res.verified = True
         if r.rc != case.expect_rc:
@@ -192,7 +199,7 @@ class Runner:
             return
         r = self._launch(arm.argv, arm.workdir, arm.env, case.timeout)
         if r.err:
-            arm.fail(r.err, "probe run %s" % r.err)
+            arm.fail(r.err, _launch_error("probe run", r.err, case))
             return
         dt = r.wall_ns
         iters = case.iters
@@ -239,7 +246,7 @@ class Runner:
         for leg, argv, env in legs:
             r = self._launch(argv, arm.workdir, env, arm.case.timeout)
             if r.err:
-                arm.fail(r.err, "%s %s" % (what, r.err))
+                arm.fail(r.err, _launch_error(what, r.err, arm.case))
                 return
             if not record:
                 continue

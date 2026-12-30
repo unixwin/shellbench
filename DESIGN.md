@@ -141,8 +141,8 @@ builtin 68→92、arith 67→79、arrays 20→36、startup 10→24）。全部
 v2 用例带 `v2` 标签（`bench.py list --tag v2`），新生成器在
 `generators/v2_gen.py`，逐类 v2 总数即上列数字，合计 **779 条**。
 
-**现行规模（2026-12-03）**：20 类、**4341 条**（v2 779 + hotloop 矩阵
-3523 + probe 39）。
+**现行规模（2026-12-30）**：29 类、**4776 条**（v2 779 + hotloop 矩阵
+3523 + probe 39 + coverage 430 + macro 5；后两项见 §5.1）。
 
 **地板用例的特判陷阱**：引擎可能对「基准形状」做快路径——rubash 的
 arith-for 计数快驱动对「循环体恰为一个裸 `:`」整段跳过逐次派发
@@ -169,6 +169,60 @@ python3 bench.py compare new.json --baseline base.json --threshold 5
   由代码强制：两份结果的平台键（`platform_key`，旧文件由 `platform` +
   `machine` 推导）不同则 compare / gap 拒绝执行（退出码 2），
   `--allow-cross-platform` 才放行且在输出中标注。
+
+## 5.1 Coverage families and macro scripts
+
+430 cases in eight families plus five scripts, tag `cov1`. They time what the
+hotloop matrices barely touch: real files, real payloads, external commands.
+
+| category | cases | covers |
+|---|---:|---|
+| `cov-pipe` | 54 | stage count x stage kind x payload, status, early exit |
+| `cov-ext` | 53 | lookup, argument and environment size, redirections, status |
+| `cov-psub` | 51 | `<()` and `>()`: producers, readers, held fds |
+| `cov-coproc` | 44 | life cycle, round trips, bulk transfer |
+| `cov-jobs` | 51 | fan-out, `wait` forms, bounded pools, signals |
+| `cov-redir` | 61 | operators, `exec` fds, here-documents by size |
+| `cov-read` | 56 | options x file or pipe, whole-file loops |
+| `cov-mapf` | 60 | `mapfile` options x file or `<()`, 100 and 10,000 lines |
+| `macro` | 5 | complete scripts |
+
+**Scoring.**
+
+- The acceptance median covers the 1771 `hotloop.*` cases only. Coverage cases
+  have their own ids (`cov.*`, `macro.*`) and categories and no `hotloop` tag,
+  so no hotloop selection includes them. Folding any of them in is a separate
+  decision, because it breaks comparison with earlier runs.
+- `gap` prints one median per family. Do not merge the families into one number.
+- `gap` lists the five scripts one by one, with the difference in ms. Do not
+  average them: much of their time is `sort`, `sed` and `awk`, which is the same
+  for every shell.
+
+**Checked output.** Every case prints a digest of its result, pinned from GNU
+bash 5.3.20 in `generators/cov_expect.json`. A shell that prints anything else
+gets `verify-failed` and is not timed. After adding or changing a case, run
+`python3 tools/pin_expect.py --shell /path/to/gnu-bash-5.3.20`.
+
+**Bulk cases.** Cases that handle 10,000 lines or about 1 MB per iteration carry
+the tag `bulk`. Their limit is 900 s per repetition instead of 180 s, because
+`mapfile -C cb -c 1` over 10,000 lines took one rubash release build 26 s per
+call and a debug build several minutes. Time them apart from the rest:
+
+```
+python3 bench.py run --shell A --shell B --name a --name b --tag cov1 --skip-tag bulk
+python3 bench.py run --shell A --shell B --name a --name b --tag bulk --reps 3
+```
+
+- `--bulk-timeout SEC` changes the limit for one run. It is recorded in the
+  result as `bulk_timeout_s`, and both shells always get the same limit.
+- A shell that hits the limit is stopped for that case after one such run. The
+  other shell is still timed.
+- A timed-out case has no ratio. `gap` lists it under "Unmeasurable" with the
+  limit. Quote it as "over N s"; do not drop it or enter the limit as a time.
+
+**Scripts.** One repetition is one run of the whole script in a fresh process.
+Use `--category macro --reps 10` or more, both shells in one run, and quote the
+difference in ms next to the ratio.
 
 ## 6. 差距表（三档）
 

@@ -16,10 +16,13 @@ if _ROOT not in sys.path:
 from . import (arrays, cond, control, coproc, data, errors, expand,  # noqa: E402
                funcs, glob, jobs, mixed, parse, redir, startup, strings,
                subst)
-from generators import (arith_gen, builtin_gen, expand_gen, hotloop_bi_gen,  # noqa: E402
+from generators import (arith_gen, builtin_gen, cov_coproc_gen,  # noqa: E402
+                        cov_ext_gen, cov_jobs_gen, cov_mapf_gen, cov_pipe_gen,
+                        cov_psub_gen, cov_read_gen, cov_redir_gen, expand_gen,
+                        hotloop_bi_gen,
                         hotloop_cond_gen, hotloop_data_gen, hotloop_exp_gen,
                         hotloop_gen, hotloop_glob_gen, hotloop_jobs_gen,
-                        hotloop_misc_gen, probe_gen, scale_gen, v2_gen)
+                        hotloop_misc_gen, macro_gen, probe_gen, scale_gen, v2_gen)
 
 CASES = []
 for _mod in (startup, parse, expand, strings, arrays, control, funcs,
@@ -39,6 +42,11 @@ CASES += hotloop_glob_gen.cases()
 CASES += hotloop_data_gen.cases()
 CASES += hotloop_jobs_gen.cases()
 CASES += probe_gen.cases()
+# Coverage families and macro scripts: scored apart from hotloop (DESIGN 5.1).
+for _mod in (cov_pipe_gen, cov_ext_gen, cov_psub_gen, cov_coproc_gen,
+             cov_jobs_gen, cov_redir_gen, cov_read_gen, cov_mapf_gen,
+             macro_gen):
+    CASES += _mod.cases()
 
 # ---------------------------------------------------------------------------
 # Platform-applicability annotation (capability predicates), every case.
