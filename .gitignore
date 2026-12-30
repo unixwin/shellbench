@@ -3,3 +3,5 @@ __pycache__/
 # Raw run outputs are kept only when curated as baselines/gap archives;
 # scratch runs go to /tmp instead.
 results/tmp/
+# checkpoints of interrupted runs (bench.py run --resume consumes them)
+*.partial.jsonl

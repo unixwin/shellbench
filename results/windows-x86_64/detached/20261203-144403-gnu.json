@@ -1,0 +1,463 @@
+{
+ "meta": {
+  "tool": "benchsuite 0.1.0",
+  "shell": "D:\\Git\\usr\\bin\\bash.exe",
+  "shell_name": "gnu",
+  "shell_version": "GNU bash, version 5.2.37(1)-release (x86_64-pc-msys)",
+  "shell_sha256": "fc362aae1f217d34d02237d99527839dd6cf85b37c7a0277109400bfa0faa594",
+  "shell_size": 2553064,
+  "shell_version_full": [
+   "GNU bash, version 5.2.37(1)-release (x86_64-pc-msys)",
+   "Copyright (C) 2022 Free Software Foundation, Inc.",
+   "License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>",
+   "This is free software; you are free to change and redistribute it.",
+   "There is NO WARRANTY, to the extent permitted by law."
+  ],
+  "shell_self": "/usr/bin/bash",
+  "started": "2026-12-03T14:44:06",
+  "reps": 7,
+  "warmup": 1,
+  "slope": true,
+  "target_run_ms": 200.0,
+  "autorange_down": false,
+  "caps": [
+   "cap:devfs",
+   "cap:utf8-locale"
+  ],
+  "priority": "above",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "platform_key": "windows-x86_64",
+  "machine": "AMD64",
+  "python": "3.11.9",
+  "cpu_count": 32,
+  "quiet_at_start": {
+   "cpu_busy_pct": 13.3,
+   "builders": {
+    "cargo": 6
+   }
+  },
+  "console": "detached",
+  "console_attached": false,
+  "slope_divisor": 7,
+  "path_prepend": [
+   "D:\\Git\\usr\\bin"
+  ],
+  "interleaved_with": [
+   "rubash"
+  ],
+  "quiet_at_end": {
+   "cpu_busy_pct": 19.0,
+   "builders": {
+    "cargo": 6
+   }
+  }
+ },
+ "results": [
+  {
+   "id": "probe.colon_arg",
+   "title": "probe ': x' (dispatched floor)",
+   "category": "probe",
+   "kind": "loop",
+   "iters": 10000,
+   "status": "ok",
+   "error": "",
+   "verified": true,
+   "runs_ns": [
+    118957000,
+    127692700,
+    113610300,
+    114982000,
+    112240200,
+    124257000,
+    101032000
+   ],
+   "min_ns": 101032000,
+   "median_ns": 114982000,
+   "p95_ns": 127692700,
+   "ns_per_op": 11498.2,
+   "ops_per_s": 86970.13445582787,
+   "min_ns_per_op": 10103.2,
+   "cpu_ns": [
+    125000000,
+    93750000,
+    93750000,
+    78125000,
+    109375000,
+    109375000,
+    93750000
+   ],
+   "cpu_scope": "tree",
+   "cpu_ns_per_op": 9375.0,
+   "iters_lo": 1428,
+   "runs_lo_ns": [
+    65858200,
+    84626500,
+    74761400,
+    66101900,
+    78150200,
+    68963400,
+    52997300
+   ],
+   "cpu_lo_ns": [
+    46875000,
+    78125000,
+    62500000,
+    62500000,
+    62500000,
+    62500000,
+    31250000
+   ],
+   "slope_ns_per_op": 5368.478768082128,
+   "slope_min_ns_per_op": 5603.674755016332,
+   "cpu_slope_ns_per_op": 3645.5902939804014
+  },
+  {
+   "id": "probe.true",
+   "title": "probe builtin true",
+   "category": "probe",
+   "kind": "loop",
+   "iters": 10000,
+   "status": "ok",
+   "error": "",
+   "verified": true,
+   "runs_ns": [
+    100867500,
+    100527900,
+    132488400,
+    128560600,
+    97027900,
+    125384400,
+    116025200
+   ],
+   "min_ns": 97027900,
+   "median_ns": 116025200,
+   "p95_ns": 132488400,
+   "ns_per_op": 11602.52,
+   "ops_per_s": 86188.17291416002,
+   "min_ns_per_op": 9702.79,
+   "cpu_ns": [
+    93750000,
+    109375000,
+    140625000,
+    125000000,
+    78125000,
+    125000000,
+    78125000
+   ],
+   "cpu_scope": "tree",
+   "cpu_ns_per_op": 10937.5,
+   "iters_lo": 1428,
+   "runs_lo_ns": [
+    60198000,
+    68352800,
+    60335500,
+    46712500,
+    50462900,
+    55925500,
+    68053500
+   ],
+   "cpu_lo_ns": [
+    62500000,
+    62500000,
+    46875000,
+    31250000,
+    46875000,
+    46875000,
+    62500000
+   ],
+   "slope_ns_per_op": 6512.739150723285,
+   "slope_min_ns_per_op": 5869.738684087727,
+   "cpu_slope_ns_per_op": 7291.180587960803
+  },
+  {
+   "id": "probe.colon_var",
+   "title": "probe : $v (expansion, no assignment)",
+   "category": "probe",
+   "kind": "loop",
+   "iters": 10000,
+   "status": "ok",
+   "error": "",
+   "verified": true,
+   "runs_ns": [
+    110257100,
+    109611800,
+    117442000,
+    118300200,
+    113659800,
+    129174700,
+    120575800
+   ],
+   "min_ns": 109611800,
+   "median_ns": 117442000,
+   "p95_ns": 129174700,
+   "ns_per_op": 11744.2,
+   "ops_per_s": 85148.41368505305,
+   "min_ns_per_op": 10961.18,
+   "cpu_ns": [
+    156250000,
+    109375000,
+    140625000,
+    125000000,
+    109375000,
+    125000000,
+    125000000
+   ],
+   "cpu_scope": "tree",
+   "cpu_ns_per_op": 12500.0,
+   "iters_lo": 1428,
+   "runs_lo_ns": [
+    53118300,
+    55166200,
+    48954000,
+    65081200,
+    61470500,
+    83190700,
+    58358200
+   ],
+   "cpu_lo_ns": [
+    62500000,
+    31250000,
+    46875000,
+    62500000,
+    46875000,
+    62500000,
+    62500000
+   ],
+   "slope_ns_per_op": 6892.6504899673355,
+   "slope_min_ns_per_op": 7076.271581894541,
+   "cpu_slope_ns_per_op": 7291.180587960803
+  },
+  {
+   "id": "probe.echo",
+   "title": "probe echo x (no redirect)",
+   "category": "probe",
+   "kind": "loop",
+   "iters": 10000,
+   "status": "ok",
+   "error": "",
+   "verified": true,
+   "runs_ns": [
+    118015600,
+    140846600,
+    133358500,
+    109347300,
+    113520100,
+    125032700,
+    128037700
+   ],
+   "min_ns": 109347300,
+   "median_ns": 125032700,
+   "p95_ns": 140846600,
+   "ns_per_op": 12503.27,
+   "ops_per_s": 79979.07747333297,
+   "min_ns_per_op": 10934.73,
+   "cpu_ns": [
+    109375000,
+    125000000,
+    125000000,
+    93750000,
+    109375000,
+    125000000,
+    125000000
+   ],
+   "cpu_scope": "tree",
+   "cpu_ns_per_op": 12500.0,
+   "iters_lo": 1428,
+   "runs_lo_ns": [
+    66356900,
+    71821000,
+    47488300,
+    63835500,
+    58808200,
+    67966100,
+    67831600
+   ],
+   "cpu_lo_ns": [
+    46875000,
+    93750000,
+    46875000,
+    62500000,
+    62500000,
+    62500000,
+    46875000
+   ],
+   "slope_ns_per_op": 6845.053663089127,
+   "slope_min_ns_per_op": 7216.402239850677,
+   "cpu_slope_ns_per_op": 7291.180587960803
+  },
+  {
+   "id": "probe.colon_devnull",
+   "title": "probe : >/dev/null",
+   "category": "probe",
+   "kind": "loop",
+   "iters": 10000,
+   "status": "ok",
+   "error": "",
+   "verified": true,
+   "runs_ns": [
+    250988000,
+    251254100,
+    250770100,
+    259310400,
+    255351900,
+    254697800,
+    257658900
+   ],
+   "min_ns": 250770100,
+   "median_ns": 254697800,
+   "p95_ns": 259310400,
+   "ns_per_op": 25469.78,
+   "ops_per_s": 39262.215849528344,
+   "min_ns_per_op": 25077.01,
+   "cpu_ns": [
+    250000000,
+    250000000,
+    234375000,
+    250000000,
+    250000000,
+    234375000,
+    265625000
+   ],
+   "cpu_scope": "tree",
+   "cpu_ns_per_op": 25000.0,
+   "iters_lo": 1428,
+   "runs_lo_ns": [
+    99660000,
+    80707400,
+    74852000,
+    82525900,
+    79708200,
+    65283900,
+    74613700
+   ],
+   "cpu_lo_ns": [
+    93750000,
+    78125000,
+    62500000,
+    78125000,
+    62500000,
+    62500000,
+    46875000
+   ],
+   "slope_ns_per_op": 20414.092393840412,
+   "slope_min_ns_per_op": 21638.61409239384,
+   "cpu_slope_ns_per_op": 21873.541763882407
+  },
+  {
+   "id": "probe.echo_devnull",
+   "title": "probe echo x >/dev/null",
+   "category": "probe",
+   "kind": "loop",
+   "iters": 10000,
+   "status": "ok",
+   "error": "",
+   "verified": true,
+   "runs_ns": [
+    281723700,
+    294320500,
+    275240000,
+    267315800,
+    273056800,
+    271638400,
+    271401700
+   ],
+   "min_ns": 267315800,
+   "median_ns": 273056800,
+   "p95_ns": 294320500,
+   "ns_per_op": 27305.68,
+   "ops_per_s": 36622.41702092751,
+   "min_ns_per_op": 26731.58,
+   "cpu_ns": [
+    281250000,
+    296875000,
+    281250000,
+    281250000,
+    250000000,
+    265625000,
+    250000000
+   ],
+   "cpu_scope": "tree",
+   "cpu_ns_per_op": 28125.0,
+   "iters_lo": 1428,
+   "runs_lo_ns": [
+    98877300,
+    100473000,
+    95788500,
+    76879300,
+    77988300,
+    73685800,
+    69967300
+   ],
+   "cpu_lo_ns": [
+    78125000,
+    93750000,
+    109375000,
+    78125000,
+    62500000,
+    62500000,
+    62500000
+   ],
+   "slope_ns_per_op": 22756.474568362108,
+   "slope_min_ns_per_op": 23022.45683621092,
+   "cpu_slope_ns_per_op": 23696.336910872607
+  },
+  {
+   "id": "probe.drv_user_repro",
+   "title": "probe driver while [ ]; printf %d; ((i++)) (rubash#3232 repro)",
+   "category": "probe",
+   "kind": "script",
+   "iters": 21000,
+   "status": "ok",
+   "error": "",
+   "verified": true,
+   "runs_ns": [
+    318264700,
+    363098500,
+    323013300,
+    327573400,
+    317018400,
+    339122300,
+    303090100
+   ],
+   "min_ns": 303090100,
+   "median_ns": 323013300,
+   "p95_ns": 363098500,
+   "ns_per_op": 15381.585714285715,
+   "ops_per_s": 65012.80287839541,
+   "min_ns_per_op": 14432.861904761905,
+   "cpu_ns": [
+    328125000,
+    359375000,
+    312500000,
+    328125000,
+    328125000,
+    328125000,
+    312500000
+   ],
+   "cpu_scope": "tree",
+   "cpu_ns_per_op": 15625.0,
+   "iters_lo": 3000,
+   "runs_lo_ns": [
+    74539300,
+    71339100,
+    90915900,
+    95086400,
+    95212400,
+    90199600,
+    115299600
+   ],
+   "cpu_lo_ns": [
+    46875000,
+    62500000,
+    78125000,
+    93750000,
+    109375000,
+    109375000,
+    109375000
+   ],
+   "slope_ns_per_op": 12894.3,
+   "slope_min_ns_per_op": 12875.055555555555,
+   "cpu_slope_ns_per_op": 13020.833333333334
+  }
+ ]
+}

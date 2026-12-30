@@ -19,7 +19,7 @@ from . import (arrays, cond, control, coproc, data, errors, expand,  # noqa: E40
 from generators import (arith_gen, builtin_gen, expand_gen, hotloop_bi_gen,  # noqa: E402
                         hotloop_cond_gen, hotloop_data_gen, hotloop_exp_gen,
                         hotloop_gen, hotloop_glob_gen, hotloop_jobs_gen,
-                        hotloop_misc_gen, scale_gen, v2_gen)
+                        hotloop_misc_gen, probe_gen, scale_gen, v2_gen)
 
 CASES = []
 for _mod in (startup, parse, expand, strings, arrays, control, funcs,
@@ -38,17 +38,23 @@ CASES += hotloop_misc_gen.cases()
 CASES += hotloop_glob_gen.cases()
 CASES += hotloop_data_gen.cases()
 CASES += hotloop_jobs_gen.cases()
+CASES += probe_gen.cases()
 
 # ---------------------------------------------------------------------------
-# Platform-applicability annotation (capability predicates), v2 cases.
+# Platform-applicability annotation (capability predicates), every case.
 #
 # A case that silently assumes a Unix-ism would produce meaningless (or
 # silently wrong-shaped) numbers on a platform that lacks it, so every
-# v2 case carries `cap:*` tags naming the capabilities it requires.
-# A platform profile (DESIGN.md section 7) lists the capabilities each
-# platform + shell stack provides; a case is applicable exactly when
-# its required caps are a subset of the profile's. Cases with no cap
-# tags are applicable everywhere the suite itself runs.
+# case carries `cap:*` tags naming the capabilities it requires (v1
+# cases too since 2026-12-03: two v1 trap cases use USR1 and ran
+# untagged on Windows; tags are applicability data, not case semantics,
+# so ids and bodies are untouched). A platform profile
+# (benchsuite/hostinfo.py PROFILES, DESIGN.md section 7.1) lists the
+# capabilities each platform + shell stack provides; a case is
+# applicable exactly when its required caps are a subset of the
+# profile's, and `bench.py run` reports the others as `inapplicable`
+# without running them. Cases with no cap tags are applicable
+# everywhere the suite itself runs.
 #
 # Vocabulary:
 #   cap:devfs             references /dev/... device paths (on Windows
@@ -80,8 +86,6 @@ _CAP_BY_PREFIX = (
 
 
 def _annotate(case):
-    if "v2" not in case.tags:
-        return case
     add = list(_CAP_BY_ID.get(case.id, ()))
     for prefix, caps in _CAP_BY_PREFIX:
         if case.id.startswith(prefix):

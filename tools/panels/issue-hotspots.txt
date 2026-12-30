@@ -1,0 +1,31 @@
+# Issue-hotspot panel: the cases behind rubash#3232 / #4324 / #4325.
+# Use with:  bench.py run --select tools/panels/issue-hotspots.txt --slope ...
+# One id regex per line; a case is selected when any line matches.
+# Analyse with tools/hotspots.py (family medians, marginals, acceptance bars).
+
+# --- stable-id acceptance probes (generators/probe_gen.py)
+^probe\.
+
+# --- start-up family (process kind; not slope-capable)
+^startup\.
+
+# --- rubash#4324 / #4325: the full expansion matrices the issues quote
+#     exp  = x=<expansion>               (assignment consume form)
+#     expw = echo <expansion> >/dev/null (argv + redirect consume form)
+^hotloop\.exp_
+^hotloop\.expw_
+
+# --- rubash#4325: redirection forms
+^hotloop\.redir_
+^misc2_redir_
+
+# --- rubash#3232 clusters
+^hotloop\.floor_
+^hotloop\.(b_int|if|and|or_short|not_bang|dbracket)_
+^hotloop\.t_int_
+^hotloop\.(readonly|shift|getopts|positional)_
+^hotloop\.(declare|typeset|eval|let)_
+^hotloop\.(mapfile|readarray)_
+^hotloop\.fn_
+^hotloop\.ctrl_ctl_
+^hotloop\.script_while_

@@ -39,12 +39,19 @@ cases/*.py          手写用例模块（每个分类一册，广度优先）
 generators/*.py     规格表 -> 用例列表（矩阵展开 / 阶梯展开 / 语料生成）
         |
         v
-benchsuite/model.py     Case / CaseResult 数据模型
+benchsuite/model.py     Case / CaseResult 数据模型（wall / cpu / slope 指标）
 benchsuite/compile.py   Case -> 脚本文本 / argv（占位符替换）
 benchsuite/fixtures.py  主机侧 fixture 生成（@gen:lines:N 等）
-benchsuite/runner.py    校验跑 -> 预热 -> 计时重复；loop 用例 autorange
+benchsuite/proctime.py  单次拉起计量：墙钟 + 进程树 CPU（POSIX rusage /
+                        Windows Job 对象），超时整树终止
+benchsuite/hostinfo.py  平台键与能力画像、机器负载探针、被测二进制身份
+benchsuite/runner.py    校验跑 -> autorange -> 预热 -> 多壳交错计时重复
+                        （可选 slope 斜率臂）
 benchsuite/report.py    JSON/CSV/MD 输出；基线对照；三档差距表
 benchsuite/cli.py       list / run / compare / gap 四个子命令
+tools/hotspots.py       议题映射热点报告（验收线、边际成本、族中位、Top-N）
+tools/rubash_exec_profile.py  RUBASH_EXEC_PROFILE 分相归因
+tools/panels/*.txt      选例面板（--select，一行一条 id 正则）
         |
         v
 results/                每次运行的三件套 + 差距表存档（基线进 git）
@@ -60,21 +67,35 @@ results/                每次运行的三件套 + 差距表存档（基线进 g
 
 ### 计时与校验流程（每条用例）
 
-1. 准备独立工作目录，物化 fixture 文件；
-2. **校验跑**（不计时、捕获输出）：退出码 ≠ 期望或输出正则不符 →
+1. 平台适用性：用例的 `cap:*` 需求不被本机画像满足 → `inapplicable`，
+   不跑、在报表中列明（§7.1）；
+2. 准备独立工作目录（每壳一套），物化 fixture 文件；
+3. **校验跑**（不计时、捕获输出）：退出码 ≠ 期望或输出正则不符 →
    `verify-failed`，不计时——错误跑出的「快」不是数据；
-3. loop 用例 **autorange**：探针跑一次，把 iters 放大到单次运行
-   ≈200 ms（上限 ×1000），避免计时分辨率污染微用例；
-4. 预热（默认 1 次）后计时重复（默认 5 次），逐次检查退出码。
+4. loop 用例 **autorange**：探针跑一次，把 iters 放大到单次运行
+   ≈200 ms（`--target-ms`，上限 ×1000），避免计时分辨率污染微用例；
+5. 预热（默认 1 次）后计时重复（默认 5 次），逐次检查退出码；
+   多个 `--shell` 时各壳**逐 rep 交错**、每 rep 轮换先手壳；
+6. `--slope`：可缩放用例（loop，或含 `{iters}` 的 script）在同一 rep 内
+   再跑 iters/7 的低臂，边际成本 = 中位差 / iters 差——启动、setup、
+   epilogue 在差分里抵消；
+7. 每完成一条即追加写 `<stamp>-<壳>.partial.jsonl`，长跑被杀不丢数，
+   `--resume <stamp>` 续跑。
 
 ### 统计口径
 
-- 时钟：`time.perf_counter_ns()` 单调纳秒钟，包住子进程全程；
+- 时钟：`time.perf_counter_ns()` 单调纳秒钟，包住子进程全程；同时记
+  进程树 CPU（user+sys）：Linux 为 RUSAGE_CHILDREN 差，Windows 为
+  Job 对象记账（时钟滴答 ~15.6 ms 粒度，只作负载旁证）；
 - 汇总：逐用例报 min / median / p95（重复序列）、中位数派生
-  ns/op 与 ops/s；
-- 环境：默认 `LC_ALL=C`（用例可覆盖），保证排序/区域口径确定；
+  ns/op 与 ops/s；`--slope` 时另报 slope / slope-min（最好 rep 差分，
+  共享机上抗单侧干扰）；`gap`/`compare` 以 `--metric` 选口径；
+- 环境：**强制** `LC_ALL=C`（此前为 setdefault，启动者导出的 locale
+  会漏进数字；`--env` 与用例 env 仍可覆盖）；
 - 公平性：同一语料、同一台机器、同一口径；结果元数据记录
-  shell 版本串、平台、Python 版本、CPU 数、起始 loadavg——
+  被测二进制身份（sha256、完整版本横幅、`build:` 行、壳自报 `$BASH`
+  及其 sha256）、平台键、Python 版本、CPU 数、起止机器负载（loadavg /
+  CPU 忙碌率 / 在跑的编译器进程）、优先级、控制台挂载、PATH 改动——
   数字离开采集条件不可引用。
 
 ## 4. 分类学全图
@@ -103,7 +124,8 @@ results/                每次运行的三件套 + 差距表存档（基线进 g
 | mixed | 真实脚本形状：日志统计、配置解析、文件名变换、报表、状态机、字段手术、派发循环、参数解析 | 8 | 从真实脚本库采样扩充（每类 ≥5 个形状） |
 | coproc | 协进程：具名 coproc 请求/响应往返、流式生产者/排序过滤、生成与销毁生命周期（v2 新增） | 10 | 双向大流量背压形、coproc 与管道混编 |
 | errors | 错误路径吞吐：命令查找失败、重定向失败、内建失败（含子 shell 守卫的致命形）（v2 新增） | 12 | 语法错误恢复、权限位矩阵（需 fixture chmod 支持） |
-| hotloop | 微操作派发成本：同一 `for` 包装下隔离单操作——循环机械、`[`/`[[`/test、各算术形态、各参数展开形态、单内建派发、赋值/复合、命令替换、函数调用、外部 spawn 对照、现场报告复合形（v3 新增，2026-11-06） | 50 | 每内建 × 最小调用形态全积、嵌套展开组合、while/case 内层形态 |
+| hotloop | 微操作派发成本：同一 `for` 包装下隔离单操作——循环机械、`[`/`[[`/test、各算术形态、各参数展开形态、单内建派发、赋值/复合、命令替换、函数调用、外部 spawn 对照、现场报告复合形（v3 新增，2026-11-06；矩阵扩到 3523 条） | 50 | 每内建 × 最小调用形态全积、嵌套展开组合、while/case 内层形态 |
+| probe | 议题验收探针（v4，2026-12-03）：rubash#4325 重定向（`: >/dev/null` 等）、#4324 字展开（`x=$v`、`${…}` 各算子）、#3232 派发（test/`[[`/函数/readonly/getopts/declare -i 与五种循环驱动形）、#4350 子进程环境（K=0/500 导出变量 spawn）；稳定 id，验收线在 `generators/probe_gen.py` | 39 | 每个新开性能议题的验收探针入表 |
 | （交互相邻） | history/fc/compgen/complete 等非交互可测面（暂挂 builtin 类） | 含上 | pty 驱动的补全/历史专项（独立 harness，后置） |
 
 分类学维护规则：bash 参考手册每出现一个可测构造，分类学必须有对应
@@ -119,6 +141,17 @@ builtin 68→92、arith 67→79、arrays 20→36、startup 10→24）。全部
 v2 用例带 `v2` 标签（`bench.py list --tag v2`），新生成器在
 `generators/v2_gen.py`，逐类 v2 总数即上列数字，合计 **779 条**。
 
+**现行规模（2026-12-03）**：20 类、**4341 条**（v2 779 + hotloop 矩阵
+3523 + probe 39）。
+
+**地板用例的特判陷阱**：引擎可能对「基准形状」做快路径——rubash 的
+arith-for 计数快驱动对「循环体恰为一个裸 `:`」整段跳过逐次派发
+（`src/executor/compound_exec/control_flow.rs` `for_body_is_bare_colon`），
+所以 rubash 的 `probe.colon` / `hotloop.floor_colon_*` 量的是该快驱动、
+不是一条命令（#3232 正文「`:` 地板 niu 快 5 倍」即此）。边际成本一律
+以会被真实派发的地板 `probe.colon_arg`（`: x`）为基，`probe.colon2`
+（`:; :`）给出一条额外 `:` 的派发价。
+
 ## 5. 基线对照与回归门
 
 ```
@@ -132,7 +165,10 @@ python3 bench.py compare new.json --baseline base.json --threshold 5
 - 基线 JSON 连同采集元数据（机器/版本/load）一起进 git 存档，
   换机器必须重采基线，禁止跨机器比数；
 - **基线按平台分文件**（§7.1）：一份基线只服务于它的采集平台，
-  文件名/目录带平台标识，禁止跨平台 compare / gap。
+  文件名/目录带平台标识，禁止跨平台 compare / gap——自 2026-12-03 起
+  由代码强制：两份结果的平台键（`platform_key`，旧文件由 `platform` +
+  `machine` 推导）不同则 compare / gap 拒绝执行（退出码 2），
+  `--allow-cross-platform` 才放行且在输出中标注。
 
 ## 6. 差距表（三档）
 
@@ -145,6 +181,16 @@ ratio = subject 时间 / reference 时间（<1 表示 subject 更快），三档
 
 附分类中位数汇总与落后项明细（最差在前）——这是优化排期的输入。
 
+- 口径：`--metric wall|wall-min|cpu|slope|slope-min|cpu-slope`；两壳
+  启动成本不同（Windows 上 MSYS bash 46–65 ms vs rubash 21–30 ms）时 loop
+  用例必须用 slope，否则 wall/iters 把启动摊进每操作（~200 ms 目标下
+  最多 4 µs/op 的偏差，足以翻转「接近」档）；
+- 身份守卫：主体与参照解析到同一可执行文件（sha256 相同、硬链接、
+  或启动器转发——壳自报 `$BASH` 的 sha256 命中对方）时，差距表顶部
+  打 WARNING——那不是跨壳对比；
+- 议题视角：`tools/hotspots.py` 在同一批结果上出验收线、边际成本、
+  议题族中位比与 Top-N 热点（带噪声列）。
+
 ## 7. 跨平台方案
 
 - **运行器层**：纯标准库 + `perf_counter_ns` 全平台一致；临时目录、
@@ -153,7 +199,26 @@ ratio = subject 时间 / reference 时间（<1 表示 subject 更快），三档
 - **Windows**：被测对象为 rubash 原生构建（经 niubash 分发）与 Git Bash
   的 bash.exe；运行器用官方 Python for Windows 原样跑。注意点：
   进程创建成本口径不同（CreateProcess vs fork/exec），差距表必须
-  同平台内比较；fixture 路径用相对路径避免盘符差异。
+  同平台内比较；fixture 路径用相对路径避免盘符差异。2026-12-03 首轮
+  实测（`results/WINDOWS-HOTSPOTS-2026-12-03.md`）定下的纪律：
+  1. **先认清被测二进制**：装了 niubash 的机器上 `bash.exe` 门面（含
+     `C:\Program Files\Git\bin\bash.exe` 这类启动器）可能是 `niu.exe`
+     的硬链接/转发，且 rubash/niu 的 `--version` 以 MSYS 人格输出
+     GNU 形横幅——版本串不是身份。GNU 参照用 Git for Windows 的
+     `usr\bin\bash.exe`（旁有 msys-2.0.dll），以 sha256 与 `$BASH`
+     核验；运行器自动记录，差距表遇同一二进制即告警；
+  2. **外部工具对齐**：MSYS bash 在 Windows PATH 下找不到 `seq`/`cat`/
+     `ls`，rubash/niu 则可能解析到自家工具——用 `--path-prepend
+     <Git>\usr\bin` 让各壳拿到同一套外部命令；
+  3. **控制台挂载是测量条件**：控制台 API 是对 conhost 的往返；被测壳
+     继承控制台与否可使输出类用例相差 7 倍（rubash 1.5.3 逐次写都调
+     `SetConsoleOutputCP`）。结果记 `console_attached`，A/B 用
+     `--console detached`；
+  4. **启动成本悬殊**：MSYS bash 启动 46–65 ms、rubash 21–30 ms，loop
+     用例用 `--slope`；
+  5. **共享机**：Job 对象 CPU 记账为 ~15.6 ms 滴答粒度，只作旁证；用
+     `--priority above`、交错多壳、slope-min 与噪声列；路径一律以正斜杠
+     拼进 shell 代码（`{work}`、脚本路径），反斜杠会被引号移除吃掉。
 - **macOS**：系统自带 bash 3.2 仅作兼容性参照（不在超越目标内）；
   GNU bash 5.x 经 Homebrew 安装后同口径跑。
 - **Android/Termux**：后置；运行器本身可跑，待 rubash 移动端构建
@@ -170,11 +235,14 @@ ratio = subject 时间 / reference 时间（<1 表示 subject 更快），三档
    （如 `results/linux-x86_64/…`、`results/windows-x86_64/…`），
    compare / gap 只接受同平台两份输入；换平台 = 在该平台重采
    GNU 基线，不存在「一份基线走天下」。
-3. **用例的平台适用性是语料数据的一部分**（v2 起）：带 Unix
-   专属假设的用例必须在数据里显式标注能力谓词（`cap:*` 标签，
-   注册表 `cases/__init__.py` 内集中定义与推导），不满足的平台
+3. **用例的平台适用性是语料数据的一部分**（v2 起；2026-12-03 起推导
+   覆盖全部用例——两条 v1 trap 用例用了 USR1 却未标注，在 Windows 上
+   照跑）：带 Unix 专属假设的用例必须在数据里显式标注能力谓词（`cap:*`
+   标签，注册表 `cases/__init__.py` 内集中定义与推导），不满足的平台
    该例**不适用**（跳过并在报表中列明），不许在其他平台静默
-   失效或产出假数。谓词表：
+   失效或产出假数。执行由 `bench.py run --caps` 落实（默认 `auto` =
+   本机画像，`benchsuite/hostinfo.py` `PROFILES`；`all` 全跑；也可给
+   画像名或逗号列表），不适用者状态记 `inapplicable`。谓词表：
 
    | 谓词 | 含义 |
    |---|---|
@@ -185,26 +253,30 @@ ratio = subject 时间 / reference 时间（<1 表示 subject 更快），三档
    | `cap:case-sensitive-fs` | 要求仅大小写不同的文件共存 |
 
    平台能力画像（概要）：Linux 五项全备；macOS 缺
-   `cap:utf8-locale` 的 glibc 拼写（需本地化变体后才适用）；
+   `cap:utf8-locale` 的 glibc 拼写（需本地化变体后才适用），且默认
+   APFS 大小写不敏感，故亦缺 `cap:case-sensitive-fs`；
    Windows 原生：`cap:devfs` 由 shell 层（rubash / MSYS）提供
    故适用，但 `cap:posix-signals`、`cap:posix-path` 不备、
    `cap:case-sensitive-fs` 默认不备——相应案例在该平台不适用；
    Android/Termux 近 Unix 画像，locale 拼写需按当地核实。
    无 `cap:*` 标签的用例在所有目标平台适用。
 
-## 8. 已知限制（v1）
+## 8. 已知限制（v1，2026-12-03 修订）
 
-1. 两 shell 顺序跑（先 A 全套、再 B 全套），机器状态漂移会影响
-   对照——缓解：安静窗口采数、元数据记 load；根治在路线图
-   （逐用例交错跑）。
-2. 无 CPU 绑核/频率锁定（`taskset` 等属可选增强，跨平台口径不一，
-   v1 不做，结果以中位数抗噪）。
+1. ~~两 shell 顺序跑~~：已解决——`run` 接受多个 `--shell`，逐 rep
+   交错并轮换先手；单壳分跑的旧结果仍受漂移影响，引用时注明。
+2. 无 CPU 绑核/频率锁定（`taskset` 等属可选增强，跨平台口径不一；
+   A 表 Linux 腿保留 taskset/nice，Windows 腿不绑核），结果以中位数
+   与 slope-min 抗噪。
 3. process 族（spawn）的下限是 OS 进程创建成本，跨平台不可比，
    只做同平台内对照。
 4. 交互路径（补全呈现、历史搜索）只测了非交互可达的部分，
    pty 专项后置。
-5. Windows / macOS / Android 腿尚未实测——分类学与运行器已按
-   跨平台写，数字待各平台窗口补。
+5. Windows 腿已于 2026-12-03 首测（共享机、高负载，见结果文档的
+   条件说明）；macOS / Android 腿仍待实测。
+6. 地板特判：引擎可对基准形状做快路径（见 §4 末附注），新增「地板」
+   类用例须确认不会被特判吞掉。
+7. Windows 的 CPU 时间为滴答粒度，per-launch CPU 只作负载旁证。
 
 ## 9. 分期路线图（长到几万行的正道）
 
@@ -222,8 +294,8 @@ ratio = subject 时间 / reference 时间（<1 表示 subject 更快），三档
 | 期 | 内容 | 量级目标 |
 |---|---|---|
 | P0（本期） | 运行器核心 + 分类学全图 + 广度语料 + 差距表 v1 | 409 条 / 16 类 |
-| P1 | 逐用例交错对照、重复数自适应、CI 门接法文档；矩阵全积第一波 | ~2,000 条 |
-| P2 | Windows 腿实测 + 语料生成器升级（100k 行解析语料、1M 数据档） | ~8,000 条 |
+| P1 | 逐用例交错对照（2026-12-03 已落地）、重复数自适应、CI 门接法文档；矩阵全积第一波（hotloop 已到 3523 条） | ~2,000 条 |
+| P2 | Windows 腿实测（2026-12-03 首测：probe/startup/hotloop 议题族 + A 表）+ 语料生成器升级（100k 行解析语料、1M 数据档） | ~8,000 条 |
 | P3 | mixed 形状库、历史趋势存档、多机基线库 | 10,000+ 条，语料与生成代码合计几万行 |
 
 每期收尾都重采 GNU 基线并更新差距表；「明显落后」清单清零且

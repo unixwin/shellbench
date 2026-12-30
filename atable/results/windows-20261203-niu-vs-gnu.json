@@ -1,0 +1,377 @@
+{
+ "meta": {
+  "when": "2026-12-03T14:54:26+0000",
+  "subject": "D:\\orca-targets\\o5-shellbench\\release\\niu.exe",
+  "oracle": "D:\\Git\\usr\\bin\\bash.exe",
+  "subject_identity": {
+   "shell_sha256": "33b78bf28c47143dd1cdf1bcd889254dc12260925edf5444afdb7d9cfdc63cb8",
+   "shell_size": 16312832,
+   "shell_version_full": [
+    "Niubash 1.5.3 \u2014 bash-compatible shell for Windows, Linux, macOS, and Android",
+    "  rubash   git acc2eab74990",
+    "Home: <https://unixwin.dev>",
+    "Docs & downloads: <https://unixwin.dev>"
+   ],
+   "shell_build": "rubash   git acc2eab74990",
+   "shell_self": "D:/orca-targets/o5-shellbench/release/niu.exe"
+  },
+  "oracle_identity": {
+   "shell_sha256": "fc362aae1f217d34d02237d99527839dd6cf85b37c7a0277109400bfa0faa594",
+   "shell_size": 2553064,
+   "shell_version_full": [
+    "GNU bash, version 5.2.37(1)-release (x86_64-pc-msys)",
+    "Copyright (C) 2022 Free Software Foundation, Inc.",
+    "License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>",
+    "This is free software; you are free to change and redistribute it.",
+    "There is NO WARRANTY, to the extent permitted by law."
+   ],
+   "shell_self": "/usr/bin/bash"
+  },
+  "reps": 5,
+  "startup_reps": 20,
+  "pin": "none",
+  "priority": "above",
+  "path_prepend": [
+   "D:\\Git\\usr\\bin"
+  ],
+  "gate_log": [
+   "gate[arith_20k]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=11% after 20s (proceeding)",
+   "gate[comsub_loop]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=20% after 20s (proceeding)",
+   "gate[floor_flat]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=18% after 20s (proceeding)",
+   "gate[floor_if]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=16% after 20s (proceeding)",
+   "gate[floor_if_redir]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=18% after 20s (proceeding)",
+   "gate[floor_redir]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=19% after 20s (proceeding)",
+   "gate[func_2k]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=19% after 20s (proceeding)",
+   "gate[pipe_200]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=20% after 20s (proceeding)",
+   "gate[spawn_true]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=15% after 20s (proceeding)",
+   "gate[startup_colon]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=15% after 20s (proceeding)",
+   "gate[startup_echo]: LOAD-FLAGGED load1=n/a cargo+rustc=6 cpu_busy=17% after 20s (proceeding)"
+  ],
+  "host": "DESKTOP-FDUJ7TN",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "platform_key": "windows-x86_64",
+  "user_floor_s": 0.0625,
+  "console_attached": true
+ },
+ "results": [
+  {
+   "case": "arith_20k",
+   "subject": {
+    "wall_med": 0.2433784,
+    "user_med": 0.328125,
+    "wall_min": 0.2398719,
+    "sha256": "c1e2e5bcd6af7c412069bd9bddd7073ed6d15112d7a98db276532328f3589663",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 0.2015381,
+    "user_med": 0.171875,
+    "wall_min": 0.1914255,
+    "sha256": "c1e2e5bcd6af7c412069bd9bddd7073ed6d15112d7a98db276532328f3589663",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 1.2076049144057626,
+   "ratio_user": 1.9090909090909092,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "comsub_loop",
+   "subject": {
+    "wall_med": 0.0889699,
+    "user_med": 0.125,
+    "wall_min": 0.0814446,
+    "sha256": "1feb418d2533a13f208f867ca80ca9135e117d6855616beb8e9193cbea094923",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 17.7699803,
+    "user_med": 5.21875,
+    "wall_min": 17.5184611,
+    "sha256": "1feb418d2533a13f208f867ca80ca9135e117d6855616beb8e9193cbea094923",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 0.005006752877491936,
+   "ratio_user": 0.023952095808383235,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "floor_flat",
+   "subject": {
+    "wall_med": 0.640603,
+    "user_med": 0.640625,
+    "wall_min": 0.607889,
+    "sha256": "c87e6ed631b136afaff4de0426e9dae316fccbbc54782f1d6a78cfb638fb2792",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 0.1066784,
+    "user_med": 0.078125,
+    "wall_min": 0.0969022,
+    "sha256": "c87e6ed631b136afaff4de0426e9dae316fccbbc54782f1d6a78cfb638fb2792",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 6.00499257581666,
+   "ratio_user": 8.2,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "floor_if",
+   "subject": {
+    "wall_med": 0.2744175,
+    "user_med": 0.265625,
+    "wall_min": 0.1989405,
+    "sha256": "9b9fb39a916fbd780dccf5a824ff9fea793b2f9d02da0112860cc8089502542b",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 0.1041425,
+    "user_med": 0.0625,
+    "wall_min": 0.0943153,
+    "sha256": "9b9fb39a916fbd780dccf5a824ff9fea793b2f9d02da0112860cc8089502542b",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 2.63501932448328,
+   "ratio_user": 4.25,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "floor_if_redir",
+   "subject": {
+    "wall_med": 0.2557544,
+    "user_med": 0.25,
+    "wall_min": 0.1921047,
+    "sha256": "30d9bd11ed3f116c74e640c9686b0d0dffb35fbbdb126682215062c658c189cb",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 0.1097247,
+    "user_med": 0.046875,
+    "wall_min": 0.1012889,
+    "sha256": "30d9bd11ed3f116c74e640c9686b0d0dffb35fbbdb126682215062c658c189cb",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 2.330873540779788,
+   "ratio_user": null,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "floor_redir",
+   "subject": {
+    "wall_med": 0.3791522,
+    "user_med": 0.390625,
+    "wall_min": 0.3667798,
+    "sha256": "56fb3af0e67cb6a76e4a719aa83d449a5716c61c3d2ebc7f22ee73ed3f1342ca",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 0.2234749,
+    "user_med": 0.09375,
+    "wall_min": 0.2208189,
+    "sha256": "56fb3af0e67cb6a76e4a719aa83d449a5716c61c3d2ebc7f22ee73ed3f1342ca",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 1.6966209628016389,
+   "ratio_user": 4.166666666666667,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "func_2k",
+   "subject": {
+    "wall_med": 0.1251869,
+    "user_med": 0.109375,
+    "wall_min": 0.1157167,
+    "sha256": "720d6f256256780f41d4e04ea57d21d323095bc7c3ebb6906a79fc7462c5977d",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 0.0689544,
+    "user_med": 0.046875,
+    "wall_min": 0.0631368,
+    "sha256": "720d6f256256780f41d4e04ea57d21d323095bc7c3ebb6906a79fc7462c5977d",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 1.8155027090366966,
+   "ratio_user": null,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "pipe_200",
+   "subject": {
+    "wall_med": 0.051934,
+    "user_med": 0.046875,
+    "wall_min": 0.0511527,
+    "sha256": "2cce3559115b54c34412dc233bc84100571b062a2defe17a23592cd243bbb99e",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 5.2098188,
+    "user_med": 1.71875,
+    "wall_min": 3.4478146,
+    "sha256": "2cce3559115b54c34412dc233bc84100571b062a2defe17a23592cd243bbb99e",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 0.00996848489241123,
+   "ratio_user": null,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "spawn_true",
+   "subject": {
+    "wall_med": 8.4092025,
+    "user_med": 2.515625,
+    "wall_min": 7.9547547,
+    "sha256": "948e4299756af26d6ee1811ffda747dd917bdff1dddccdd543810e6276d0d880",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 7.643357,
+    "user_med": 2.796875,
+    "wall_min": 7.5080076,
+    "sha256": "948e4299756af26d6ee1811ffda747dd917bdff1dddccdd543810e6276d0d880",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 5,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 1.1001975310063365,
+   "ratio_user": 0.8994413407821229,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "startup_colon",
+   "subject": {
+    "wall_med": 0.0371477,
+    "user_med": 0.015625,
+    "wall_min": 0.0294387,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 20,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 0.0527059,
+    "user_med": 0.015625,
+    "wall_min": 0.0418273,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 20,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 0.7048110363355905,
+   "ratio_user": null,
+   "stdout_match": true,
+   "rc_ok": true
+  },
+  {
+   "case": "startup_echo",
+   "subject": {
+    "wall_med": 0.043308849999999996,
+    "user_med": 0.015625,
+    "wall_min": 0.0313124,
+    "sha256": "855fb79dadbca91eb8495650e283517a3fab12622d21c4b53a9dfe5188b53f40",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 20,
+    "cpu_scope": "tree"
+   },
+   "oracle": {
+    "wall_med": 0.057929400000000006,
+    "user_med": 0.015625,
+    "wall_min": 0.0441428,
+    "sha256": "855fb79dadbca91eb8495650e283517a3fab12622d21c4b53a9dfe5188b53f40",
+    "rc_ok": true,
+    "sha_stable": true,
+    "timeouts": 0,
+    "runs": 20,
+    "cpu_scope": "tree"
+   },
+   "ratio_wall": 0.7476143374521399,
+   "ratio_user": null,
+   "stdout_match": true,
+   "rc_ok": true
+  }
+ ]
+}
