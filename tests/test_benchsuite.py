@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -16,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from benchsuite import hostinfo, proctime  # noqa: E402
-from benchsuite.cli import _filter, _read_partial, load_cases  # noqa: E402
+from benchsuite.cli import _bulk_timeout, _filter, _read_partial, load_cases  # noqa: E402
 from benchsuite.model import Case, CaseResult  # noqa: E402
 from benchsuite.report import compare, dump_csv, dump_json, gap_tiers  # noqa: E402
 from benchsuite.runner import (SLOPE_DIVISOR, Runner, run_interleaved,  # noqa: E402
@@ -92,6 +93,21 @@ class CompareTest(unittest.TestCase):
         rows = compare(self.run_of(), self.run_of())
         text = gap_tiers(rows, "a", "b", warnings=["same binary"])
         self.assertIn("**WARNING:** same binary", text)
+
+
+    def test_scripts_are_not_averaged(self):
+        new, base = self.run_of(category="macro", iters=10), self.run_of()
+        text = gap_tiers(compare(new, base), "a", "b")
+        rollup = text.split("## By category")[1].split("## Scripts")[0]
+        self.assertNotIn("macro", rollup)
+        self.assertIn("| x.a | 100 ns | 100 ns | +0.0 ms | 1.000 |", text)
+
+    def test_timeout_shows_its_limit(self):
+        new = self.run_of(status="timeout",
+                          error="verify run timeout after 900 s")
+        text = gap_tiers(compare(new, self.run_of()), "a", "b")
+        self.assertIn("- x.a (a: verify run timeout after 900 s / b: ok)",
+                      text)
 
 
 class HostInfoTest(unittest.TestCase):
@@ -171,6 +187,39 @@ class CorpusTest(unittest.TestCase):
             self.assertNotEqual(base, "probe.colon",
                                 "bare ':' is fast-driven in rubash; not a base")
 
+    def test_coverage_cases_stay_out_of_hotloop(self):
+        cov = [c for c in self.cases if "cov1" in c.tags]
+        self.assertEqual(len(cov), 435)
+        self.assertEqual(sum(c.category == "macro" for c in cov), 5)
+        for c in cov:
+            self.assertRegex(c.id, r"^(cov|macro)\.")
+            self.assertNotEqual(c.category, "hotloop")
+            self.assertNotIn("hotloop", c.tags)
+            self.assertNotIn("v2", c.tags)
+
+    def test_coverage_cases_are_pinned(self):
+        from generators.cov_common import PINS
+        cov = {c.id: c for c in self.cases if "cov1" in c.tags}
+        self.assertEqual(set(cov), set(PINS))
+        for cid, c in cov.items():
+            self.assertRegex(PINS[cid], c.expect_out)
+            self.assertRegex("Terminated\n" + PINS[cid], c.expect_out)
+            self.assertNotRegex(PINS[cid] + "#\n", c.expect_out)
+            self.assertNotRegex("#" + PINS[cid], c.expect_out)
+
+    def test_bulk_cases_have_the_long_limit(self):
+        for c in self.cases:
+            if "bulk" in c.tags:
+                self.assertEqual(c.timeout, 900.0, c.id)
+        bulk = {c.id for c in self.cases if "bulk" in c.tags}
+        self.assertTrue({c.id for c in self.cases
+                         if re.search(r"^cov\.mapf_.*_10kl$", c.id)} <= bulk)
+        some = [c for c in self.cases if c.id == "cov.mapf_file_C1_10kl"
+                or c.id == "probe.true"]
+        limits = {c.id: c.timeout for c in _bulk_timeout(some, 60.0)}
+        self.assertEqual(limits, {"cov.mapf_file_C1_10kl": 60.0,
+                                  "probe.true": 180.0})
+
     def test_cap_tags_cover_v1_cases(self):
         trap = [c for c in self.cases if c.id == "jobs.trap_set_clear"]
         self.assertTrue(trap and "cap:posix-signals" in trap[0].tags)
@@ -184,7 +233,7 @@ class CorpusTest(unittest.TestCase):
 
     def test_select_file_filter(self):
         class A:
-            category = tag = filter = limit = None
+            category = tag = skip_tag = filter = limit = None
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "panel.txt")
             with open(p, "w") as f:
@@ -205,6 +254,15 @@ class RunnerTest(unittest.TestCase):
             out = run_interleaved([r], c)[0]
             self.assertEqual(out.status, "inapplicable")
             self.assertEqual(out.runs_ns, [])
+
+    def test_timeout_names_the_limit(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = Runner("sh", root=d)
+            c = Case(id="x.slow", title="t", category="x", kind="script",
+                     body="sleep 30", timeout=1.0)
+            out = r.run_case(c)
+        self.assertEqual((out.status, out.error, out.runs_ns),
+                         ("timeout", "verify run timeout after 1 s", []))
 
     def test_forced_locale_and_path_prepend(self):
         r = Runner("sh", root=tempfile.gettempdir(), extra_env={"K": "V"},

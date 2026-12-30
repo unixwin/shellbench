@@ -9,7 +9,7 @@
 set per shell. With several ``--shell`` options the shells are timed in
 one pass with interleaved repetitions (see benchsuite.runner).
 
-Filters (list/run): --category, --tag, --filter REGEX, --select FILE
+Filters (list/run): --category, --tag, --skip-tag, --filter REGEX, --select FILE
 (one id regex per line, '#' comment lines; a case matches if any line
 matches), --limit N.
 """
@@ -24,6 +24,7 @@ import re
 import shutil
 import sys
 import tempfile
+from dataclasses import replace
 
 from . import __version__
 from .hostinfo import (pairing_problems, quietness, resolve_caps,
@@ -61,6 +62,8 @@ def _filter(cases, args):
         cases = [c for c in cases if c.category == args.category]
     if getattr(args, "tag", None):
         cases = [c for c in cases if args.tag in c.tags]
+    if getattr(args, "skip_tag", None):
+        cases = [c for c in cases if args.skip_tag not in c.tags]
     if getattr(args, "filter", None):
         rx = re.compile(args.filter)
         cases = [c for c in cases if rx.search(c.id)]
@@ -83,6 +86,14 @@ def cmd_list(args) -> int:
             print("  %-46s %-7s %s" % (c.id, c.kind, c.title))
     print("total: %d cases" % len(cases))
     return 0
+
+
+def _bulk_timeout(cases, seconds) -> list:
+    """Apply ``--bulk-timeout`` to the cases tagged ``bulk``."""
+    if seconds is None:
+        return cases
+    return [replace(c, timeout=seconds) if "bulk" in c.tags else c
+            for c in cases]
 
 
 def _shell_names(shells, names):
@@ -129,7 +140,7 @@ def _progress(i, n, cid, names, results):
 
 
 def cmd_run(args) -> int:
-    cases = _filter(load_cases(), args)
+    cases = _bulk_timeout(_filter(load_cases(), args), args.bulk_timeout)
     shells = [os.path.abspath(s) for s in args.shell]
     for s in shells:
         if not os.path.isfile(s):
@@ -187,6 +198,8 @@ def cmd_run(args) -> int:
             meta["console"] = args.console
             meta["console_attached"] = (False if args.console == "detached"
                                         else runner_has_console())
+        if args.bulk_timeout is not None:
+            meta["bulk_timeout_s"] = args.bulk_timeout
         if args.slope:
             meta["slope_divisor"] = SLOPE_DIVISOR
         if extra_env:
@@ -341,6 +354,7 @@ def cmd_gap(args) -> int:
 def _add_filters(p):
     p.add_argument("--category")
     p.add_argument("--tag")
+    p.add_argument("--skip-tag", help="leave out cases with this tag")
     p.add_argument("--filter", help="regex searched in case ids")
     p.add_argument("--select", metavar="FILE",
                    help="file of id regexes, one per line (union)")
@@ -365,6 +379,9 @@ def main(argv=None) -> int:
     p.add_argument("--reps", type=int, default=5)
     p.add_argument("--warmup", type=int, default=1)
     _add_filters(p)
+    p.add_argument("--bulk-timeout", type=float, metavar="SEC",
+                   help="limit per repetition for cases tagged 'bulk' "
+                        "(default: the case's own, 900 s)")
     p.add_argument("--verify-only", action="store_true",
                    help="run each case once, check status/output, no timing")
     p.add_argument("--save-baseline")

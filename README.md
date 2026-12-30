@@ -41,9 +41,9 @@ python3 tools/hotspots.py results/<stamp>-rubash.json results/<stamp>-gnu.json
 ```
 
 Filters on `list`/`run`: `--category strings`, `--tag spawn`,
-`--filter 'arrays\..*@1000'`, `--select FILE` (one id regex per line),
+`--skip-tag bulk`, `--filter 'arrays\..*@1000'`, `--select FILE` (one id regex per line),
 `--limit N`. Timing knobs on `run`: `--reps N`, `--warmup N`, `--slope`,
-`--target-ms MS`. Conditions: `--caps auto|all|<profile>|<list>`,
+`--target-ms MS`, `--bulk-timeout SEC`. Conditions: `--caps auto|all|<profile>|<list>`,
 `--env K=V`, `--path-prepend DIR`, `--workroot DIR` (case workdirs; deleted
 after the run unless `--keep-work`), Windows-only `--priority` and
 `--console`. A killed run keeps every finished case in
@@ -128,11 +128,13 @@ platform-applicability tags (`cap:*` — e.g. `cap:posix-signals`,
 DESIGN.md section 7.1 for the cross-platform discipline (gap ratios
 are same-platform pairs only, baselines are archived per platform).
 
-Current corpus: **4341 cases, 20 categories** — v2 plus the `hotloop`
+Current corpus: **4776 cases, 29 categories** — v2 plus the `hotloop`
 per-op dispatch matrices (3523 cases, generators/hotloop_*.py) and the
 `probe` category (39 stable-id acceptance probes for the open rubash
-performance issues, generators/probe_gen.py). Since 2026-12-03 every
-case (not only v2) carries its `cap:*` tags; 113 cases are inapplicable
+performance issues, generators/probe_gen.py), plus 430 coverage cases in
+eight `cov-*` categories and five `macro` scripts, which are scored apart
+from `hotloop` ([DESIGN.md](DESIGN.md) section 5.1). Since 2026-12-03 every
+case (not only v2) carries its `cap:*` tags; 122 cases are inapplicable
 on the Windows profile.
 
 ## Discipline

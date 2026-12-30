@@ -7,6 +7,10 @@ import io
 import json
 import math
 
+# Categories whose cases are complete scripts: reported one ratio per case,
+# never as a median.
+PER_CASE_CATEGORIES = ("macro",)
+
 # --metric name -> result field. ``wall`` is the historical per-op figure
 # (median wall / iters); ``slope`` needs a ``run --slope`` result.
 METRICS = {
@@ -131,10 +135,13 @@ def compare(new: dict, base: dict, metric: str = "wall") -> list:
         bv = b.get(key) if b else None
         row = {"id": cid,
                "category": (n or b)["category"],
+               "ops": (n or b).get("iters") or 1,
                "new_ns": nv,
                "base_ns": bv,
                "new_status": n["status"] if n else "missing",
-               "base_status": b["status"] if b else "missing"}
+               "base_status": b["status"] if b else "missing",
+               "new_error": (n or {}).get("error", ""),
+               "base_error": (b or {}).get("error", "")}
         if (n and b and n["status"] == "ok" and b["status"] == "ok"
                 and _finite(nv) and _finite(bv) and nv > 0 and bv > 0):
             row["ratio"] = nv / bv
@@ -161,6 +168,12 @@ def flag_rows(rows: list, threshold_pct: float = 5.0) -> list:
         else:
             r["flag"] = "same"
     return rows
+
+
+def _status(row: dict, side: str) -> str:
+    """Status for the unmeasurable list; a timeout shows the limit it hit."""
+    status, error = row[side + "_status"], row.get(side + "_error", "")
+    return error if status == "timeout" and error else status
 
 
 def gap_tiers(rows: list, subject: str, reference: str,
@@ -194,7 +207,8 @@ def gap_tiers(rows: list, subject: str, reference: str,
     from statistics import median
     by_cat = {}
     for r in rows:
-        if r["ratio"] is not None:
+        if (r["ratio"] is not None
+                and r["category"] not in PER_CASE_CATEGORIES):
             by_cat.setdefault(r["category"], []).append(r["ratio"])
     lines.append("## By category (median ratio)")
     lines.append("")
@@ -205,6 +219,19 @@ def gap_tiers(rows: list, subject: str, reference: str,
         reading = "leading" if m <= lead else ("close" if m <= close else "behind")
         lines.append("| %s | %d | %.3f | %s |" % (cat, len(by_cat[cat]), m, reading))
     lines.append("")
+    single = [r for r in rows if r["ratio"] is not None
+              and r["category"] in PER_CASE_CATEGORIES]
+    if single:
+        lines += ["## Scripts (one ratio each, not averaged)", "",
+                  "| script | %s | %s | difference | ratio |"
+                  % (subject, reference), "|---|---|---|---|---|"]
+        for r in single:
+            ops = r["ops"]
+            lines.append("| %s | %s | %s | %+.1f ms | %.3f |" % (
+                r["id"], _fmt_ns(r["new_ns"] * ops),
+                _fmt_ns(r["base_ns"] * ops),
+                (r["new_ns"] - r["base_ns"]) * ops / 1e6, r["ratio"]))
+        lines.append("")
     for name, title in (("behind", "Behind (worst first)"),
                         ("close", "Close"),
                         ("lead", "Leading (best first)")):
@@ -224,6 +251,7 @@ def gap_tiers(rows: list, subject: str, reference: str,
         lines.append("")
         for r in buckets["na"]:
             lines.append("- %s (%s: %s / %s: %s)" % (
-                r["id"], subject, r["new_status"], reference, r["base_status"]))
+                r["id"], subject, _status(r, "new"), reference,
+                _status(r, "base")))
         lines.append("")
     return "\n".join(lines)
