@@ -1,0 +1,3 @@
+# The acceptance corpus: 1771 cases. docs/CENSUS.md explains the choice.
+# Not the same as "--category hotloop", which selects 3523.
+^hotloop\.
