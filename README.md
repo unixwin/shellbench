@@ -137,6 +137,10 @@ on the Windows profile.
 
 ## Discipline
 
+An acceptance census pins shellbench master HEAD and records the rev. The
+protocol, and how its 1771 cases are selected, is in
+[docs/CENSUS.md](docs/CENSUS.md).
+
 Benchmark on a quiet machine (on this project's box: load < 2 and no
 compiler running) or the numbers are noise. Never compare numbers
 collected on different machines; re-baseline instead. When a quiet
